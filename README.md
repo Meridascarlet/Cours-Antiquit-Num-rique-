@@ -1,4 +1,4 @@
-# Cours-Antiquit-Num-rique- 
+# Cours Antiquité Numérique
 [index.html](https://github.com/user-attachments/files/36923924/index.html)
 <html lang="fr">
 <head>
