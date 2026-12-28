@@ -1,525 +1,240 @@
 [térénouthis-carte-interactive-des-catégories.html](https://github.com/user-attachments/files/36921608/terenouthis-carte-interactive-des-categories.html)
 # Cours-Antiquit-Num-rique- 
-<p1>Date : 18/12/2026 </p1>
-# Térénouthis : synthèse du corpus
+[index.html](https://github.com/user-attachments/files/36923924/index.html)
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Térénouthis : carte interactive des catégories</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  :root {
+    --bg: #f4f5f3; --ink: #262b33; --muted: #5d6470; --nil: #1f3a52; --ocre: #a66a2c; --line: #dcdedb;
+    --pastel-1: #f6ebdd; --pastel-2: #e4edf3; --pastel-3: #ede8f1; --pastel-4: #e6eee6; --pastel-5: #f5f0da; --pastel-6: #f4e6e7;
+    --shadow: 0 2px 8px rgba(31,58,82,0.07);
+    --radius: 10px;
+    --serif: 'EB Garamond', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; }
+  header { background: var(--nil); color: #fff; padding: 52px 20px 44px; border-bottom: 5px solid var(--ocre); }
+  header div { max-width: 1060px; margin: 0 auto; }
+  header h1 { font-size: clamp(30px, 5vw, 48px); margin: 0 0 8px; }
+  header p { margin: 0; color: #d5dee6; font-size: 17px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 20px 340px; }
+  h2 { font-size: 28px; color: var(--nil); margin: 0 0 12px; }
+  .intro { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin: 32px 0; padding: clamp(20px, 4vw, 40px); }
+  .intro article + article { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 28px; }
+  .intro p { margin: 0; font-size: 17px; max-width: 75ch; }
+  .methode { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px; align-items: start; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 4px; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .explorer { text-align: center; margin: 48px 0 20px; }
+  .explorer p { margin: 0; color: var(--muted); }
+  .note { border-left: 4px solid var(--ocre); background: #fff; padding: 12px 18px; margin: 0 0 24px; font-size: 15px; color: var(--muted); }
+  .schema { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 30px; overflow-x: auto; }
+  .schema svg { display: block; width: 100%; min-width: 600px; height: auto; }
+  .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 22px; flex-wrap: wrap; }
+  .tab { border: 1px solid var(--nil); background: transparent; color: var(--nil); padding: 9px 22px; border-radius: 6px; font: 600 16px 'Source Sans 3', system-ui, sans-serif; cursor: pointer; }
+  .tab.active { background: var(--nil); color: #fff; }
+  .page-wrap { perspective: 1200px; }
+  .page { transform-origin: left center; transition: transform .5s ease, opacity .5s ease; }
+  .page.turning { transform: rotateY(-8deg); opacity: .2; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .card { position: relative; border-radius: var(--radius); border-top: 4px solid rgba(31,58,82,.35); padding: 18px 20px; box-shadow: var(--shadow); cursor: pointer; transition: box-shadow .2s ease, border-color .2s ease; }
+  .card:hover, .card.open { border-top-color: var(--ocre); box-shadow: 0 12px 26px rgba(31,58,82,0.15); }
+  .card h3 { margin: 0 0 4px; font-size: 22px; color: var(--nil); }
+  .card .count { font-weight: 600; font-size: 15px; }
+  .card p { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+  .card:hover, .card:focus-within { z-index: 10; }
+  .tooltip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - 8px); /* touche la fiche : la souris peut y descendre */
+    max-height: 320px;
+    overflow-y: scroll;
+    overscroll-behavior: contain; /* la molette ne fait défiler que la liste */
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 12px 14px 16px;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.12);
+    cursor: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .18s ease, visibility 0s linear .3s;
+    z-index: 20;
+  }
+  .card:hover .tooltip, .card.open .tooltip {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .18s ease;
+  }
+  /* curseur de défilement toujours visible */
+  .tooltip::-webkit-scrollbar { width: 12px; }
+  .tooltip::-webkit-scrollbar-track { background: #f1eee9; border-radius: 999px; margin: 10px 0; }
+  .tooltip::-webkit-scrollbar-thumb { background: #a79bd0; border-radius: 999px; border: 2px solid #f1eee9; }
+  .tooltip::-webkit-scrollbar-thumb:hover { background: #6f5bd0; }
+  @supports not selector(::-webkit-scrollbar) {
+    .tooltip { scrollbar-color: #a79bd0 #f1eee9; }
+  }
+  .tooltip ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .tooltip li { margin: 4px 0; }
+  .footer { text-align: center; margin-top: 40px; color: var(--muted); font-size: 13px; }
+  .badge {
+    display: inline-block;
+    background: #f3f0ff;
+    color: #6f5bd0;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Térénouthis : les enfants dans la nécropole de Kôm Abou Billou</h1>
+    <p>Mémoire de Marion Heyraud, Université Lumière Lyon 2, 2026</p>
+  </div>
+</header>
 
-Repérage textuel sur 146 sections du fichier de corpus. Les catégories ne sont pas exclusives et le classement reste à consolider manuellement.
+<main>
+  <section class="intro">
+    <article>
+      <h2>Présentation du mémoire</h2>
+      <p>Ce mémoire de Marion Heyraud, dirigé par Sylvain Dhennin et soutenu en 2026 à l’Université Lumière Lyon 2, explore les pratiques funéraires liées aux enfants dans la nécropole romaine de Kôm Abou Billou (Térénouthis), en Égypte. L’étude analyse les stèles, inscriptions et traitements des corps pour révéler les distinctions entre les défunts enfants et adultes, ainsi que leur statut social. En s’appuyant sur des sources archéologiques, iconographiques et littéraires, l’autrice interroge la perception de l’enfance, les rituels funéraires et l’identité symbolique des jeunes défunts dans un contexte multiculturel (héritage pharaonique et influences gréco-romaines). Le travail vise à combler les lacunes sur la mort infantile dans cette région rurale du Delta du Nil.</p>
+    </article>
+    <article class="methode">
+      <div>
+        <h2>Méthodologie</h2>
+        <p>Les documents présentent une méthodologie détaillée pour l’étude des stèles funéraires de la nécropole de Kôm Abou Billou (Térénouthis) à l’époque impériale, principalement axée sur les défunts enfants ou adolescents (âge ≤ 18 ans). Ils recensent les sources principales (catalogues, articles, fouilles) et les critères de sélection du corpus, tout en soulignant les limites des données disponibles (contexte archéologique incomplet, qualité variable des publications). La méthode de transcription, de classification (par type iconographique et épigraphique) et d’analyse statistique des inscriptions est exposée, ainsi que les défis liés à l’épigraphie et à l’interprétation des termes grecs. Le corpus comprend 38 types d’inscriptions distincts, incluant des stèles anépigraphes, et vise à identifier des tendances spécifiques aux enfants, comparées aux adultes.</p>
+      </div>
+      <figure>
+        <img src="stele-anep-4.png" width="945" height="589" alt="Stèle anépigraphe 4 (TS 1342)"
+             onerror="this.onerror=null; this.src='https://github.com/user-attachments/assets/1549846a-cb63-4595-a71d-f2fcd8320630';">
+        <figcaption>Stèle anep. 4 - (TS 1342) - El-Nassery et al. 1978, pl. LXXXV.</figcaption>
+      </figure>
+    </article>
+  </section>
 
-## Méthode de lecture
+  <div class="explorer">
+    <h2>Les catégories du corpus</h2>
+    <p>Survolez une catégorie pour afficher la liste des documents. Cliquez pour garder la liste ouverte.</p>
+  </div>
+  <div class="note">
+    Repérage textuel sur 146 sections du fichier de corpus. Les catégories ne sont pas exclusives et le classement reste à consolider manuellement.
+  </div>
 
-```text
-Corpus (146 sections)
-├── Représentations
-│   ├── Orant
-│   ├── Banquet-couché
-│   ├── Scène collective
-│   ├── Assis / accroupi
-│   └── Anépigraphe
-└── Inscriptions
-    ├── Âge mentionné
-    ├── Date mentionnée
-    ├── Filiation
-    └── Formules qualificatives
-```
+  <section class="schema">
+    <svg viewBox="0 0 960 260" role="img" aria-label="Schéma de méthode">
+      <rect x="30" y="105" width="180" height="60" rx="16" fill="#f5f5f5" stroke="#cfcfcf"/>
+      <text x="120" y="132" text-anchor="middle" font-size="16" fill="#333">Corpus</text>
+      <text x="120" y="154" text-anchor="middle" font-size="13" fill="#666">146 sections</text>
 
-## Représentations
+      <rect x="280" y="40" width="200" height="60" rx="16" fill="#ffe7d1" stroke="#f0b07a"/>
+      <text x="380" y="67" text-anchor="middle" font-size="15" fill="#a05a2c">Représentations</text>
+      <text x="380" y="89" text-anchor="middle" font-size="13" fill="#a05a2c">postures, scènes</text>
 
-### Orant (88)
+      <rect x="280" y="170" width="200" height="60" rx="16" fill="#e3f2fd" stroke="#8ab6d6"/>
+      <text x="380" y="197" text-anchor="middle" font-size="15" fill="#2a6f97">Inscriptions</text>
+      <text x="380" y="219" text-anchor="middle" font-size="13" fill="#2a6f97">âge, date, filiation</text>
 
--  Doc 1 - Stèle d'Arès (21057)
--  Doc 2 - Stèle d'Hôriôn (21007)
--  Doc 2.1 - Stèle d'Hérous (21058)
--  Doc 2.2 - Stèle d'Hérakléa (21024)
--  Doc 2.3 - Stèle d'Eischireni (21072)
--  Doc 2.4 - Stèle de Thaathrès (21026)
--  Doc 2.5 - Stèle de Thamounis (21037)
--  Doc 2.8 - Stèle de Taoubastet (Inconnu – N° TS : 1110)
--  Doc 2.9 - Stèle de Didymè (Inconnu – N° TS : 145)
--  Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous (Inconnu – N° TS : 1167)
--  Doc 2.12 - Stèle de Thermouti(s), Chirapis, Perzétous et Nemanous (Inconnu – N° TS : 25)
--  Doc 2.13 - Stèle de Nemesas (Inconnu – N° JE : 65496)
--  Doc 2.20 - Stèle de Thaubarous (Inconnu – N° TS : 2073)
--  Doc 3 - Stèle d'Harbaitès (21008)
--  Doc 3.1 - Stèle de Thermoutharin (21060)
--  Doc 3.2 - Stèle d'Achillis (21064)
--  Doc 4 - Stèle d'Hérakl(lea) (21065)
--  Doc 4.1 - Stèle d'Achillis (Inconnu – N° TS : 1111)
--  Doc 5 - Stèle d'Hérakleidès (21046)
--  Doc 5.6 - Stèle d'Isarous (Inconnu – N° JE : (registre temporaire) 22/2/48/3)
--  Doc 5.7 - Stèle d'Héraclé(i)dés (Inconnu – N° JE : (registre temporaire) 22/2/48/7)
-- Doc 6 - Stèle d'Agathos Daimôn (21044)
--  Doc 6.4 - Stèle de Arès, Athas et Tikonnas (Inconnu – N° JE : (registre temporaire) 22/2/48/16)
--  Doc 7 - Stèle d'Asklas (21061)
--  Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè (21180)
-- Doc 10 - Stèle d'Aphrôditè (N° d'inventaire : 21067)
--  Doc 10.1 - Stèle d'Hêrak(l)eia (21071)
-- Doc 10.2 - Stèle de Prôtarchos (21051)
-- Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..] (N° d'inventaire : Inconnu – N° TS : 24)
-- Doc 10.4 - Stèle de Petearempis (1481)
--  Doc 10.6 - Stèle de Thermoutis et d'A(s)klas (Inconnu – N° JE : (registre temporaire) 18/4/46/8)
--  Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn (21182)
--  Doc 10.8 - Stèle de Kronou et Hèrmionè (Inconnu – N° M : 149)
--  Doc 11 - Stèle de Koprès (21047)
--  Doc 11.2 - Stèle de [- - -] et Isarous (39.2007)
--  Doc 13 - Stèle d'Hérakleides (21050)
--  Doc 13.1 - Stèle d'Athénarous (21074)
--  Doc 14 - Stèle de Sarapous (21069)
-- Doc 15 - Stèle de Lukariôn (21053)
--  Doc 15.1 - Stèle de Peebôs (Inconnu – N° TS : 1124)
--  Doc 15.2 - Stèle d'Harpocratiôn (N° d'inventaire : Inconnu – N° TS : 1441)
--  Doc 16 - Stèle d'Isidôra (21068)
--  Doc 20 - Stèle d'Isarou(s) (Inconnu – N° TN : 18)
--  Doc 21 - Stèle d'Héras (Inconnu – N° TS : 64)
--  Doc 21.1 - Stèle d'Hôros (Inconnu – N° TS : 1327)
--  Doc 21.2 - Stèle d'Apollôs (Inconnu – N° TS : 1315)
--  Doc 21.3 - Stèle de Phathermout[i]s (Inconnu – N° TS : 838)
--  Doc 21.4 - Stèle d'Héraclas et Thaïsa (Inconnu – N° TS : 1259)
--  Doc 21.5 - Stèle de Thaneutis (Inconnu – N° TS : 30)
-- Doc 21.6 - Stèle de Megôr, Artemis, Thaneus et [. . .]bois (N° d'inventaire : Inconnu – N° JE : 65489)
--  Doc 21.7 - Stèle d'Isarous (Inconnu – N° TS : 1480)
--  Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis (Inconnu – N° F : 1955/11.2)
--  Doc 22 - Stèle de Sakas (Inconnu – N° TS : 39)
-- Doc 22.1 - Stèle d'Apollôs (Inconnu – N° TS : 1158)
--  Doc 22.3 - Stèle d'Epiktètos et Héliodôra (Inconnu – N° TS : 1173)
--  Doc 22.4 - Stèle de Ischyriaena (Inconnu – N° JE : 87536)
--  Doc 23 - Stèle de Nemesas, Horiôn et Didymè (Inconnu – N° JE : 65490)
--  Doc 23.2 - Stèle de Sarapiôn et Betiri (1302)
--  Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas (545)
--  Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin (1925-225)
--  Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi (Inconnu – N° TS :)
--  Doc 27 - Stèle de Didymos (Inconnu – N° TS : 1340)
--  Doc 27.1 - Stèle d'Harpokrammôn (Inconnu – N° TS : 1150)
--  Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités (Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**)
--  Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn (Inconnu – N° E : 11763)
-- Doc 28 - Stèle de Didymè (Inconnu – N° TS : 1254)
-- Doc 29 - Stèle de Ch[. .]ouous (1058)
--  Doc 32 - Stèle d'Hierakammôn et Nemaisous (1051)
--  Doc 36.1 - Stèle de Dioskoros et Héraklea (Inconnu)
-- Doc 37 - Stèle de Thaèsis et d’Asklas (21242)
--  Doc 38 - Stèle d'Eudaimôn (Inconnu – N° JE : 87534)
--  Doc 39 - Stèle d'Agathâs et Apollôn (Inconnu – N° JE : (registre temporaire) 18/4/46/2)
--  Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin (26.3)
--  Doc 39.2 - Stèle de [- - -], Trugè et [- - -] (N° d'inventaire : Inconnu – N° E : 21125 (MG 3626))
--  Doc 40 - Stèle d'Harchibioapis (Inconnu – N° JE : (registre temporaire) 22/2/48/6)
--  Stèle anépigraphe 1 (Inconnu – N° TB : 1137)
--  Stèle anépigraphe 2 (Inconnu – N° TS : 1491)
--  Stèle anépigraphe 4 (Inconnu – N° TS : 1342)
--  Stèle anépigraphe 6 (21165)
--  Stèle anépigraphe 8 (Inconnu – N° JE : (registre temporaire) 18/4/46/1)
--  Stèle anépigraphe 10 (Inconnu – N° TS : 1171)
--  Stèle anépigraphe 11 (Inconnu – N° TS : 1233)
--  Stèle anépigraphe 12 (Inconnu – N° TS : 1488)
--  Stèle anépigraphe 13 (Inconnu – N° TS : 1062)
--  Stèle anépigraphe 14 (Inconnu – N° TS : 1080)
--  Stèle anépigraphe 16 (21086)
--  Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis (Inconnu – N° JE : 87535)
--  Annexe 4 – Stèle de Tapsoïs (Inconnu – N° TS : 1174)
+      <rect x="560" y="105" width="180" height="60" rx="16" fill="#f3e5f5" stroke="#c39bd3"/>
+      <text x="650" y="132" text-anchor="middle" font-size="15" fill="#6b3fa0">Croisement</text>
+      <text x="650" y="154" text-anchor="middle" font-size="13" fill="#6b3fa0">deux critères</text>
 
-### Banquet-couché (43)
+      <rect x="790" y="105" width="140" height="60" rx="16" fill="#e8f5e9" stroke="#a5d6a7"/>
+      <text x="860" y="132" text-anchor="middle" font-size="15" fill="#2f7d4f">Lecture</text>
+      <text x="860" y="154" text-anchor="middle" font-size="13" fill="#2f7d4f">iconographie</text>
 
--  Doc 2.10 - Stèle de Dionysarin (Inconnu – N° TS : 1204)
--  Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous (Inconnu – N° TS : 1167)
--  Doc 6.1 - Stèle de Ser[a]illis (Inconnu – N° TS : 1076)
--  Doc 6.4 - Stèle de Arès, Athas et Tikonnas (Inconnu – N° JE : (registre temporaire) 22/2/48/16)
--  Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè (21180)
--  Doc 8 - Stèle de Thaèsis (21125)
--  Doc 9 - Stèle d'Athénarion (21141)
-- Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..] (N° d'inventaire : Inconnu – N° TS : 24)
--  Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn (21182)
--  Doc 10.8 - Stèle de Kronou et Hèrmionè (Inconnu – N° M : 149)
--  Doc 11.2 - Stèle de [- - -] et Isarous (39.2007)
-- Doc 17 - Stèle de Marcella (Inconnu – N° TS : 1930)
-- Doc 18 - Stèle d’Isa[...] (21160)
-- Doc 21.6 - Stèle de Megôr, Artemis, Thaneus et [. . .]bois (N° d'inventaire : Inconnu – N° JE : 65489)
--  Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis (Inconnu – N° F : 1955/11.2)
--  Doc 22.2 - Stèle de Didymé (1048)
--  Doc 22.3 - Stèle d'Epiktètos et Héliodôra (Inconnu – N° TS : 1173)
--  Doc 23.2 - Stèle de Sarapiôn et Betiri (1302)
--  Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin (1925-225)
--  Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi (Inconnu – N° TS :)
--  Doc 26 – Stèle de Tasons et Eirène (Inconnu – N° JE : 65498)
--  Doc 27.4 - Stèle de [---]mpsois (Inconnu – N° TS : 1389)
--  Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités (Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**)
--  Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn (Inconnu – N° E : 11763)
--   Doc 30 - Stèle de Dionysarin (Inconnu – N° TS : 2032)
-- Doc 37 - Stèle de Thaèsis et d’Asklas (21242)
--  Doc 39 - Stèle d'Agathâs et Apollôn (Inconnu – N° JE : (registre temporaire) 18/4/46/2)
--  Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin (26.3)
--  Stèle anépigraphe 1 (Inconnu – N° TB : 1137)
--  Stèle anépigraphe 2 (Inconnu – N° TS : 1491)
--  Stèle anépigraphe 3 (1079)
--  Stèle anépigraphe 4 (Inconnu – N° TS : 1342)
--  Stèle anépigraphe 7 (17502)
--  Stèle anépigraphe 8 (Inconnu – N° JE : (registre temporaire) 18/4/46/1)
--  Stèle anépigraphe 10 (Inconnu – N° TS : 1171)
--  Stèle anépigraphe 11 (Inconnu – N° TS : 1233)
--  Stèle anépigraphe 12 (Inconnu – N° TS : 1488)
--  Stèle anépigraphe 13 (Inconnu – N° TS : 1062)
--  Stèle anépigraphe 14 (Inconnu – N° TS : 1080)
--  Stèle anépigraphe 15 (Inconnu)
--  Annexe 1 – anépigraphe (326 (transféré par l'Administration des antiquités))
--  Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis (Inconnu – N° JE : 87535)
--  Annexe 4 – Stèle de Tapsoïs (Inconnu – N° TS : 1174)
+      <g stroke="#bbb" stroke-width="2" fill="none">
+        <path d="M210 135 L278 75"/>
+        <path d="M210 135 L278 195"/>
+        <path d="M480 75 L558 120"/>
+        <path d="M480 195 L558 150"/>
+        <path d="M740 135 L788 135"/>
+      </g>
+    </svg>
+  </section>
 
-### Scène collective (41)
+  <div class="tabs">
+    <button class="tab active" data-tab="representations">Représentations</button>
+    <button class="tab" data-tab="inscriptions">Inscriptions</button>
+  </div>
 
--  Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous (Inconnu – N° TS : 1167)
--  Doc 2.12 - Stèle de Thermouti(s), Chirapis, Perzétous et Nemanous (Inconnu – N° TS : 25)
--  Doc 2.16 - Stèle d'Hérôdès, Zôilas, Eudaimonis et Hérakleia (Inconnu – N° TS : 1618)
--  Doc 6.2 - Stèle d'Agathos Daimôn (Inconnu – N° TS : 1535)
--  Doc 6.4 - Stèle de Arès, Athas et Tikonnas (Inconnu – N° JE : (registre temporaire) 22/2/48/16)
--  Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè (21180)
-- Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..] (N° d'inventaire : Inconnu – N° TS : 24)
--  Doc 10.6 - Stèle de Thermoutis et d'A(s)klas (Inconnu – N° JE : (registre temporaire) 18/4/46/8)
--  Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn (21182)
--  Doc 14 - Stèle de Sarapous (21069)
--  Doc 21.4 - Stèle d'Héraclas et Thaïsa (Inconnu – N° TS : 1259)
-- Doc 21.6 - Stèle de Megôr, Artemis, Thaneus et [. . .]bois (N° d'inventaire : Inconnu – N° JE : 65489)
--  Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis (Inconnu – N° F : 1955/11.2)
--  Doc 22.3 - Stèle d'Epiktètos et Héliodôra (Inconnu – N° TS : 1173)
--  Doc 23 - Stèle de Nemesas, Horiôn et Didymè (Inconnu – N° JE : 65490)
--  Doc 23.2 - Stèle de Sarapiôn et Betiri (1302)
--  Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas (545)
--  Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin (1925-225)
--  Doc 26 – Stèle de Tasons et Eirène (Inconnu – N° JE : 65498)
--  Doc 27 - Stèle de Didymos (Inconnu – N° TS : 1340)
--  Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités (Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**)
--  Doc 32 - Stèle d'Hierakammôn et Nemaisous (1051)
-- Doc 33 - Stèle d'Achillas et de Thaneus (Inconnu – N° TS : 1122)
--  Doc 36.1 - Stèle de Dioskoros et Héraklea (Inconnu)
--  Doc 38 - Stèle d'Eudaimôn (Inconnu – N° JE : 87534)
--  Doc 39 - Stèle d'Agathâs et Apollôn (Inconnu – N° JE : (registre temporaire) 18/4/46/2)
--  Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin (26.3)
--  Doc 39.2 - Stèle de [- - -], Trugè et [- - -] (N° d'inventaire : Inconnu – N° E : 21125 (MG 3626))
--  Stèle anépigraphe 1 (Inconnu – N° TB : 1137)
--  Stèle anépigraphe 2 (Inconnu – N° TS : 1491)
--  Stèle anépigraphe 3 (1079)
--  Stèle anépigraphe 4 (Inconnu – N° TS : 1342)
--  Stèle anépigraphe 5 (Inconnu – N° TS : 1065)
--  Stèle anépigraphe 9 (Inconnu – N° TS : 196)
--  Stèle anépigraphe 11 (Inconnu – N° TS : 1233)
--  Stèle anépigraphe 13 (Inconnu – N° TS : 1062)
--  Stèle anépigraphe 14 (Inconnu – N° TS : 1080)
--  Stèle anépigraphe 16 (21086)
--  Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis (Inconnu – N° JE : 87535)
--  Annexe 3 – Stèle de ? (Inconnu – N° TS : 256)
--  Annexe 4 – Stèle de Tapsoïs (Inconnu – N° TS : 1174)
+  <div class="page-wrap">
+    <div class="page" id="page">
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+</main>
 
-### Assis / accroupi (10)
+<footer class="footer">
+  Repérage textuel non définitif. Les catégories se chevauchent.
+</footer>
 
--  Doc 2.13 - Stèle de Nemesas (Inconnu – N° JE : 65496)
--  Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités (Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**)
--  Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn (Inconnu – N° E : 11763)
-- Doc 37 - Stèle de Thaèsis et d’Asklas (21242)
--  Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin (26.3)
--  Stèle anépigraphe 1 (Inconnu – N° TB : 1137)
--  Stèle anépigraphe 3 (1079)
--  Stèle anépigraphe 13 (Inconnu – N° TS : 1062)
--  Stèle anépigraphe 15 (Inconnu)
--  Annexe 4 – Stèle de Tapsoïs (Inconnu – N° TS : 1174)
+<script id="categories-data" type="application/json">
+{"orant":[{"num":"001","title":" Doc 1 - Stèle d'Arès","inv":"21057"},{"num":"003","title":" Doc 2 - Stèle d'Hôriôn","inv":"21007"},{"num":"004","title":" Doc 2.1 - Stèle d'Hérous","inv":"21058"},{"num":"005","title":" Doc 2.2 - Stèle d'Hérakléa","inv":"21024"},{"num":"006","title":" Doc 2.3 - Stèle d'Eischireni","inv":"21072"},{"num":"007","title":" Doc 2.4 - Stèle de Thaathrès","inv":"21026"},{"num":"008","title":" Doc 2.5 - Stèle de Thamounis","inv":"21037"},{"num":"011","title":" Doc 2.8 - Stèle de Taoubastet","inv":"Inconnu – N° TS : 1110"},{"num":"012","title":" Doc 2.9 - Stèle de Didymè","inv":"Inconnu – N° TS : 145"},{"num":"014","title":" Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous","inv":"Inconnu – N° TS : 1167"},{"num":"015","title":" Doc 2.12 - Stèle de Thermouti(s), Chirapis, Perzétous et Nemanous","inv":"Inconnu – N° TS : 25"},{"num":"016","title":" Doc 2.13 - Stèle de Nemesas","inv":"Inconnu – N° JE : 65496"},{"num":"023","title":" Doc 2.20 - Stèle de Thaubarous","inv":"Inconnu – N° TS : 2073"},{"num":"025","title":" Doc 3 - Stèle d'Harbaitès","inv":"21008"},{"num":"026","title":" Doc 3.1 - Stèle de Thermoutharin","inv":"21060"},{"num":"027","title":" Doc 3.2 - Stèle d'Achillis","inv":"21064"},{"num":"031","title":" Doc 4 - Stèle d'Hérakl(lea)","inv":"21065"},{"num":"032","title":" Doc 4.1 - Stèle d'Achillis","inv":"Inconnu – N° TS : 1111"},{"num":"035","title":" Doc 5 - Stèle d'Hérakleidès","inv":"21046"},{"num":"041","title":" Doc 5.6 - Stèle d'Isarous","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/3"},{"num":"042","title":" Doc 5.7 - Stèle d'Héraclé(i)dés","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/7"},{"num":"043","title":"Doc 6 - Stèle d'Agathos Daimôn","inv":"21044"},{"num":"047","title":" Doc 6.4 - Stèle de Arès, Athas et Tikonnas","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/16"},{"num":"048","title":" Doc 7 - Stèle d'Asklas","inv":"21061"},{"num":"049","title":" Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè","inv":"21180"},{"num":"052","title":"Doc 10 - Stèle d'Aphrôditè","inv":"N° d'inventaire : 21067"},{"num":"053","title":" Doc 10.1 - Stèle d'Hêrak(l)eia","inv":"21071"},{"num":"054","title":"Doc 10.2 - Stèle de Prôtarchos","inv":"21051"},{"num":"055","title":"Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..]","inv":"N° d'inventaire : Inconnu – N° TS : 24"},{"num":"056","title":"Doc 10.4 - Stèle de Petearempis","inv":"1481"},{"num":"058","title":" Doc 10.6 - Stèle de Thermoutis et d'A(s)klas","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/8"},{"num":"059","title":" Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn","inv":"21182"},{"num":"060","title":" Doc 10.8 - Stèle de Kronou et Hèrmionè","inv":"Inconnu – N° M : 149"},{"num":"061","title":" Doc 11 - Stèle de Koprès","inv":"21047"},{"num":"063","title":" Doc 11.2 - Stèle de [- - -] et Isarous","inv":"39.2007"},{"num":"065","title":" Doc 13 - Stèle d'Hérakleides","inv":"21050"},{"num":"066","title":" Doc 13.1 - Stèle d'Athénarous","inv":"21074"},{"num":"067","title":" Doc 14 - Stèle de Sarapous","inv":"21069"},{"num":"068","title":"Doc 15 - Stèle de Lukariôn","inv":"21053"},{"num":"069","title":" Doc 15.1 - Stèle de Peebôs","inv":"Inconnu – N° TS : 1124"},{"num":"070","title":" Doc 15.2 - Stèle d'Harpocratiôn","inv":"N° d'inventaire : Inconnu – N° TS : 1441"},{"num":"071","title":" Doc 16 - Stèle d'Isidôra","inv":"21068"},{"num":"075","title":" Doc 20 - Stèle d'Isarou(s)","inv":"Inconnu – N° TN : 18"},{"num":"076","title":" Doc 21 - Stèle d'Héras","inv":"Inconnu – N° TS : 64"},{"num":"077","title":" Doc 21.1 - Stèle d'Hôros","inv":"Inconnu – N° TS : 1327"},{"num":"078","title":" Doc 21.2 - Stèle d'Apollôs","inv":"Inconnu – N° TS : 1315"},{"num":"079","title":" Doc 21.3 - Stèle de Phathermout[i]s","inv":"Inconnu – N° TS : 838"},{"num":"080","title":" Doc 21.4 - Stèle d'Héraclas et Thaïsa","inv":"Inconnu – N° TS : 1259"},{"num":"081","title":" Doc 21.5 - Stèle de Thaneutis","inv":"Inconnu – N° TS : 30"},{"num":"082","title":"Doc 21.6 - Stèle de Megôr, Artemis, Thaneus et [. . .]bois","inv":"N° d'inventaire : Inconnu – N° JE : 65489"},{"num":"083","title":" Doc 21.7 - Stèle d'Isarous","inv":"Inconnu – N° TS : 1480"},{"num":"085","title":" Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis","inv":"Inconnu – N° F : 1955/11.2"},{"num":"086","title":" Doc 22 - Stèle de Sakas","inv":"Inconnu – N° TS : 39"},{"num":"087","title":"Doc 22.1 - Stèle d'Apollôs","inv":"Inconnu – N° TS : 1158"},{"num":"089","title":" Doc 22.3 - Stèle d'Epiktètos et Héliodôra","inv":"Inconnu – N° TS : 1173"},{"num":"090","title":" Doc 22.4 - Stèle de Ischyriaena","inv":"Inconnu – N° JE : 87536"},{"num":"091","title":" Doc 23 - Stèle de Nemesas, Horiôn et Didymè","inv":"Inconnu – N° JE : 65490"},{"num":"093","title":" Doc 23.2 - Stèle de Sarapiôn et Betiri","inv":"1302"},{"num":"095","title":" Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas","inv":"545"},{"num":"096","title":" Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin","inv":"1925-225"},{"num":"097","title":" Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi","inv":"Inconnu – N° TS :"},{"num":"101","title":" Doc 27 - Stèle de Didymos","inv":"Inconnu – N° TS : 1340"},{"num":"102","title":" Doc 27.1 - Stèle d'Harpokrammôn","inv":"Inconnu – N° TS : 1150"},{"num":"109","title":" Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités","inv":"Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**"},{"num":"110","title":" Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn","inv":"Inconnu – N° E : 11763"},{"num":"111","title":"Doc 28 - Stèle de Didymè","inv":"Inconnu – N° TS : 1254"},{"num":"112","title":"Doc 29 - Stèle de Ch[. .]ouous","inv":"1058"},{"num":"115","title":" Doc 32 - Stèle d'Hierakammôn et Nemaisous","inv":"1051"},{"num":"120","title":" Doc 36.1 - Stèle de Dioskoros et Héraklea","inv":"Inconnu"},{"num":"121","title":"Doc 37 - Stèle de Thaèsis et d’Asklas","inv":"21242"},{"num":"122","title":" Doc 38 - Stèle d'Eudaimôn","inv":"Inconnu – N° JE : 87534"},{"num":"123","title":" Doc 39 - Stèle d'Agathâs et Apollôn","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/2"},{"num":"124","title":" Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin","inv":"26.3"},{"num":"125","title":" Doc 39.2 - Stèle de [- - -], Trugè et [- - -]","inv":"N° d'inventaire : Inconnu – N° E : 21125 (MG 3626)"},{"num":"126","title":" Doc 40 - Stèle d'Harchibioapis","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/6"},{"num":"127","title":" Stèle anépigraphe 1","inv":"Inconnu – N° TB : 1137"},{"num":"128","title":" Stèle anépigraphe 2","inv":"Inconnu – N° TS : 1491"},{"num":"130","title":" Stèle anépigraphe 4","inv":"Inconnu – N° TS : 1342"},{"num":"132","title":" Stèle anépigraphe 6","inv":"21165"},{"num":"134","title":" Stèle anépigraphe 8","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/1"},{"num":"136","title":" Stèle anépigraphe 10","inv":"Inconnu – N° TS : 1171"},{"num":"137","title":" Stèle anépigraphe 11","inv":"Inconnu – N° TS : 1233"},{"num":"138","title":" Stèle anépigraphe 12","inv":"Inconnu – N° TS : 1488"},{"num":"139","title":" Stèle anépigraphe 13","inv":"Inconnu – N° TS : 1062"},{"num":"140","title":" Stèle anépigraphe 14","inv":"Inconnu – N° TS : 1080"},{"num":"142","title":" Stèle anépigraphe 16","inv":"21086"},{"num":"144","title":" Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis","inv":"Inconnu – N° JE : 87535"},{"num":"146","title":" Annexe 4 – Stèle de Tapsoïs","inv":"Inconnu – N° TS : 1174"}],"banquet":[{"num":"013","title":" Doc 2.10 - Stèle de Dionysarin","inv":"Inconnu – N° TS : 1204"},{"num":"014","title":" Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous","inv":"Inconnu – N° TS : 1167"},{"num":"044","title":" Doc 6.1 - Stèle de Ser[a]illis","inv":"Inconnu – N° TS : 1076"},{"num":"047","title":" Doc 6.4 - Stèle de Arès, Athas et Tikonnas","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/16"},{"num":"049","title":" Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè","inv":"21180"},{"num":"050","title":" Doc 8 - Stèle de Thaèsis","inv":"21125"},{"num":"051","title":" Doc 9 - Stèle d'Athénarion","inv":"21141"},{"num":"055","title":"Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..]","inv":"N° d'inventaire : Inconnu – N° TS : 24"},{"num":"059","title":" Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn","inv":"21182"},{"num":"060","title":" Doc 10.8 - Stèle de Kronou et Hèrmionè","inv":"Inconnu – N° M : 149"},{"num":"063","title":" Doc 11.2 - Stèle de [- - -] et Isarous","inv":"39.2007"},{"num":"072","title":"Doc 17 - Stèle de Marcella","inv":"Inconnu – N° TS : 1930"},{"num":"073","title":"Doc 18 - Stèle d’Isa[...]","inv":"21160"},{"num":"082","title":"Doc 21.6 - Stèle de Megôr, Artemis, Thaneus et [. . .]bois","inv":"N° d'inventaire : Inconnu – N° JE : 65489"},{"num":"085","title":" Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis","inv":"Inconnu – N° F : 1955/11.2"},{"num":"088","title":" Doc 22.2 - Stèle de Didymé","inv":"1048"},{"num":"089","title":" Doc 22.3 - Stèle d'Epiktètos et Héliodôra","inv":"Inconnu – N° TS : 1173"},{"num":"093","title":" Doc 23.2 - Stèle de Sarapiôn et Betiri","inv":"1302"},{"num":"096","title":" Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin","inv":"1925-225"},{"num":"097","title":" Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi","inv":"Inconnu – N° TS :"},{"num":"100","title":" Doc 26 – Stèle de Tasons et Eirène","inv":"Inconnu – N° JE : 65498"},{"num":"105","title":" Doc 27.4 - Stèle de [---]mpsois","inv":"Inconnu – N° TS : 1389"},{"num":"109","title":" Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités","inv":"Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**"},{"num":"110","title":" Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn","inv":"Inconnu – N° E : 11763"},{"num":"113","title":"  Doc 30 - Stèle de Dionysarin","inv":"Inconnu – N° TS : 2032"},{"num":"121","title":"Doc 37 - Stèle de Thaèsis et d’Asklas","inv":"21242"},{"num":"123","title":" Doc 39 - Stèle d'Agathâs et Apollôn","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/2"},{"num":"124","title":" Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin","inv":"26.3"},{"num":"127","title":" Stèle anépigraphe 1","inv":"Inconnu – N° TB : 1137"},{"num":"128","title":" Stèle anépigraphe 2","inv":"Inconnu – N° TS : 1491"},{"num":"129","title":" Stèle anépigraphe 3","inv":"1079"},{"num":"130","title":" Stèle anépigraphe 4","inv":"Inconnu – N° TS : 1342"},{"num":"133","title":" Stèle anépigraphe 7","inv":"17502"},{"num":"134","title":" Stèle anépigraphe 8","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/1"},{"num":"136","title":" Stèle anépigraphe 10","inv":"Inconnu – N° TS : 1171"},{"num":"137","title":" Stèle anépigraphe 11","inv":"Inconnu – N° TS : 1233"},{"num":"138","title":" Stèle anépigraphe 12","inv":"Inconnu – N° TS : 1488"},{"num":"139","title":" Stèle anépigraphe 13","inv":"Inconnu – N° TS : 1062"},{"num":"140","title":" Stèle anépigraphe 14","inv":"Inconnu – N° TS : 1080"},{"num":"141","title":" Stèle anépigraphe 15","inv":"Inconnu"},{"num":"143","title":" Annexe 1 – anépigraphe","inv":"326 (transféré par l'Administration des antiquités)"},{"num":"144","title":" Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis","inv":"Inconnu – N° JE : 87535"},{"num":"146","title":" Annexe 4 – Stèle de Tapsoïs","inv":"Inconnu – N° TS : 1174"}],"scene":[{"num":"014","title":" Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous","inv":"Inconnu – N° TS : 1167"},{"num":"015","title":" Doc 2.12 - Stèle de Thermouti(s), Chirapis, Perzétous et Nemanous","inv":"Inconnu – N° TS : 25"},{"num":"019","title":" Doc 2.16 - Stèle d'Hérôdès, Zôilas, Eudaimonis et Hérakleia","inv":"Inconnu – N° TS : 1618"},{"num":"045","title":" Doc 6.2 - Stèle d'Agathos Daimôn","inv":"Inconnu – N° TS : 1535"},{"num":"047","title":" Doc 6.4 - Stèle de Arès, Athas et Tikonnas","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/16"},{"num":"049","title":" Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè","inv":"21180"},{"num":"055","title":"Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..]","inv":"N° d'inventaire : Inconnu – N° TS : 24"},{"num":"058","title":" Doc 10.6 - Stèle de Thermoutis et d'A(s)klas","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/8"},{"num":"059","title":" Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn","inv":"21182"},{"num":"067","title":" Doc 14 - Stèle de Sarapous","inv":"21069"},{"num":"080","title":" Doc 21.4 - Stèle d'Héraclas et Thaïsa","inv":"Inconnu – N° TS : 1259"},{"num":"082","title":"Doc 21.6 - Stèle de Megôr, Artemis, Thaneus et [. . .]bois","inv":"N° d'inventaire : Inconnu – N° JE : 65489"},{"num":"085","title":" Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis","inv":"Inconnu – N° F : 1955/11.2"},{"num":"089","title":" Doc 22.3 - Stèle d'Epiktètos et Héliodôra","inv":"Inconnu – N° TS : 1173"},{"num":"091","title":" Doc 23 - Stèle de Nemesas, Horiôn et Didymè","inv":"Inconnu – N° JE : 65490"},{"num":"093","title":" Doc 23.2 - Stèle de Sarapiôn et Betiri","inv":"1302"},{"num":"095","title":" Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas","inv":"545"},{"num":"096","title":" Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin","inv":"1925-225"},{"num":"100","title":" Doc 26 – Stèle de Tasons et Eirène","inv":"Inconnu – N° JE : 65498"},{"num":"101","title":" Doc 27 - Stèle de Didymos","inv":"Inconnu – N° TS : 1340"},{"num":"109","title":" Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités","inv":"Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**"},{"num":"115","title":" Doc 32 - Stèle d'Hierakammôn et Nemaisous","inv":"1051"},{"num":"116","title":"Doc 33 - Stèle d'Achillas et de Thaneus","inv":"Inconnu – N° TS : 1122"},{"num":"120","title":" Doc 36.1 - Stèle de Dioskoros et Héraklea","inv":"Inconnu"},{"num":"122","title":" Doc 38 - Stèle d'Eudaimôn","inv":"Inconnu – N° JE : 87534"},{"num":"123","title":" Doc 39 - Stèle d'Agathâs et Apollôn","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/2"},{"num":"124","title":" Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin","inv":"26.3"},{"num":"125","title":" Doc 39.2 - Stèle de [- - -], Trugè et [- - -]","inv":"N° d'inventaire : Inconnu – N° E : 21125 (MG 3626)"},{"num":"127","title":" Stèle anépigraphe 1","inv":"Inconnu – N° TB : 1137"},{"num":"128","title":" Stèle anépigraphe 2","inv":"Inconnu – N° TS : 1491"},{"num":"129","title":" Stèle anépigraphe 3","inv":"1079"},{"num":"130","title":" Stèle anépigraphe 4","inv":"Inconnu – N° TS : 1342"},{"num":"131","title":" Stèle anépigraphe 5","inv":"Inconnu – N° TS : 1065"},{"num":"135","title":" Stèle anépigraphe 9","inv":"Inconnu – N° TS : 196"},{"num":"137","title":" Stèle anépigraphe 11","inv":"Inconnu – N° TS : 1233"},{"num":"139","title":" Stèle anépigraphe 13","inv":"Inconnu – N° TS : 1062"},{"num":"140","title":" Stèle anépigraphe 14","inv":"Inconnu – N° TS : 1080"},{"num":"142","title":" Stèle anépigraphe 16","inv":"21086"},{"num":"144","title":" Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis","inv":"Inconnu – N° JE : 87535"},{"num":"145","title":" Annexe 3 – Stèle de ?","inv":"Inconnu – N° TS : 256"},{"num":"146","title":" Annexe 4 – Stèle de Tapsoïs","inv":"Inconnu – N° TS : 1174"}],"anepigraphe":[{"num":"127","title":" Stèle anépigraphe 1","inv":"Inconnu – N° TB : 1137"},{"num":"128","title":" Stèle anépigraphe 2","inv":"Inconnu – N° TS : 1491"},{"num":"129","title":" Stèle anépigraphe 3","inv":"1079"},{"num":"130","title":" Stèle anépigraphe 4","inv":"Inconnu – N° TS : 1342"},{"num":"131","title":" Stèle anépigraphe 5","inv":"Inconnu – N° TS : 1065"},{"num":"132","title":" Stèle anépigraphe 6","inv":"21165"},{"num":"133","title":" Stèle anépigraphe 7","inv":"17502"},{"num":"134","title":" Stèle anépigraphe 8","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/1"},{"num":"135","title":" Stèle anépigraphe 9","inv":"Inconnu – N° TS : 196"},{"num":"136","title":" Stèle anépigraphe 10","inv":"Inconnu – N° TS : 1171"},{"num":"137","title":" Stèle anépigraphe 11","inv":"Inconnu – N° TS : 1233"},{"num":"138","title":" Stèle anépigraphe 12","inv":"Inconnu – N° TS : 1488"},{"num":"139","title":" Stèle anépigraphe 13","inv":"Inconnu – N° TS : 1062"},{"num":"140","title":" Stèle anépigraphe 14","inv":"Inconnu – N° TS : 1080"},{"num":"141","title":" Stèle anépigraphe 15","inv":"Inconnu"},{"num":"142","title":" Stèle anépigraphe 16","inv":"21086"},{"num":"143","title":" Annexe 1 – anépigraphe","inv":"326 (transféré par l'Administration des antiquités)"}],"assis":[{"num":"016","title":" Doc 2.13 - Stèle de Nemesas","inv":"Inconnu – N° JE : 65496"},{"num":"109","title":" Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités","inv":"Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**"},{"num":"110","title":" Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn","inv":"Inconnu – N° E : 11763"},{"num":"121","title":"Doc 37 - Stèle de Thaèsis et d’Asklas","inv":"21242"},{"num":"124","title":" Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin","inv":"26.3"},{"num":"127","title":" Stèle anépigraphe 1","inv":"Inconnu – N° TB : 1137"},{"num":"129","title":" Stèle anépigraphe 3","inv":"1079"},{"num":"139","title":" Stèle anépigraphe 13","inv":"Inconnu – N° TS : 1062"},{"num":"141","title":" Stèle anépigraphe 15","inv":"Inconnu"},{"num":"146","title":" Annexe 4 – Stèle de Tapsoïs","inv":"Inconnu – N° TS : 1174"}],"age":[{"num":"001","title":" Doc 1 - Stèle d'Arès","inv":"21057"},{"num":"002","title":" Doc 1.1 - Stèle de Thaneutin et Bysarès","inv":"Inconnu – N° TS : 1691"},{"num":"003","title":" Doc 2 - Stèle d'Hôriôn","inv":"21007"},{"num":"004","title":" Doc 2.1 - Stèle d'Hérous","inv":"21058"},{"num":"005","title":" Doc 2.2 - Stèle d'Hérakléa","inv":"21024"},{"num":"006","title":" Doc 2.3 - Stèle d'Eischireni","inv":"21072"},{"num":"007","title":" Doc 2.4 - Stèle de Thaathrès","inv":"21026"},{"num":"008","title":" Doc 2.5 - Stèle de Thamounis","inv":"21037"},{"num":"009","title":" Doc 2.6 - Stèle d'Hèraklea, Thauris, [- - -] et [- - -]ès","inv":"N° d'inventaire : 21181"},{"num":"010","title":" Doc 2.7 - Stèle d'Hôriôn","inv":"Inconnu – N° TS : 1199"},{"num":"011","title":" Doc 2.8 - Stèle de Taoubastet","inv":"Inconnu – N° TS : 1110"},{"num":"012","title":" Doc 2.9 - Stèle de Didymè","inv":"Inconnu – N° TS : 145"},{"num":"013","title":" Doc 2.10 - Stèle de Dionysarin","inv":"Inconnu – N° TS : 1204"},{"num":"014","title":" Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous","inv":"Inconnu – N° TS : 1167"},{"num":"015","title":" Doc 2.12 - Stèle de Thermouti(s), Chirapis, Perzétous et Nemanous","inv":"Inconnu – N° TS : 25"},{"num":"016","title":" Doc 2.13 - Stèle de Nemesas","inv":"Inconnu – N° JE : 65496"},{"num":"017","title":" Doc 2.14 - Stèle de Thaneutin","inv":"Inconnu – N° TS : 2006"},{"num":"018","title":" Doc 2.15 - Stèle d'Hérakléia, d'Isarous et d'Héraklammôn","inv":"Inconnu – N° TS : 1919"},{"num":"019","title":" Doc 2.16 - Stèle d'Hérôdès, Zôilas, Eudaimonis et Hérakleia","inv":"Inconnu – N° TS : 1618"},{"num":"020","title":" Doc 2.17 - Stèle de Thermous et d'Artemis","inv":"Inconnu – N° TS : 1909"},{"num":"021","title":" Doc 2.18 - Stèle de Thenpeteamou","inv":"Inconnu – N° TS : 1789"},{"num":"022","title":" Doc 2.19 - Stèle de The(r)mouthis","inv":"Inconnu – N° TS : 1641"},{"num":"023","title":" Doc 2.20 - Stèle de Thaubarous","inv":"Inconnu – N° TS : 2073"},{"num":"024","title":" Doc 2.22 - Stèle de Stoëtis","inv":"Inconnu – N° TS : 1709"},{"num":"025","title":" Doc 3 - Stèle d'Harbaitès","inv":"21008"},{"num":"026","title":" Doc 3.1 - Stèle de Thermoutharin","inv":"21060"},{"num":"027","title":" Doc 3.2 - Stèle d'Achillis","inv":"21064"},{"num":"028","title":" Doc 3.3 - Stèle d'Onnôphris","inv":"Inconnu – N° TS : 2154"},{"num":"029","title":" Doc 3.4 - Stèle d'Apollôs","inv":"Inconnu – N° TS : 1562"},{"num":"030","title":" Doc 3.5 - Stèle d'Isidôra","inv":"Inconnu – N° TS : 2128"},{"num":"032","title":" Doc 4.1 - Stèle d'Achillis","inv":"Inconnu – N° TS : 1111"},{"num":"033","title":" Doc 4.2 - Stèle de Taaraus","inv":"Inconnu – N° TS : 1963"},{"num":"034","title":" Doc 4.3 - Stèle d'Hartoisis","inv":"Inconnu – N° TS : 1658"},{"num":"035","title":" Doc 5 - Stèle d'Hérakleidès","inv":"21046"},{"num":"036","title":" Doc 5.1 - Stèle de Ptolariôn","inv":"N° d'inventaire : Inconnu – N° TS : 1550"},{"num":"037","title":" Doc 5.2 - Stèle d'Hôrôs","inv":"Inconnu – N° TS : 1656"},{"num":"038","title":" Doc 5.3 - Stèle de Thyne","inv":"Inconnu – N° TS : 1685"},{"num":"039","title":" Doc 5.4 - Stèle de Sornious","inv":"Inconnu – N° TS : 2130"},{"num":"040","title":" Doc 5.5 - Stèle de Thieteatôs","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/9"},{"num":"041","title":" Doc 5.6 - Stèle d'Isarous","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/3"},{"num":"042","title":" Doc 5.7 - Stèle d'Héraclé(i)dés","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/7"},{"num":"043","title":"Doc 6 - Stèle d'Agathos Daimôn","inv":"21044"},{"num":"044","title":" Doc 6.1 - Stèle de Ser[a]illis","inv":"Inconnu – N° TS : 1076"},{"num":"045","title":" Doc 6.2 - Stèle d'Agathos Daimôn","inv":"Inconnu – N° TS : 1535"},{"num":"046","title":" Doc 6.3 - Stèle de Petechôn","inv":"Inconnu – N° TS : 1563"},{"num":"047","title":" Doc 6.4 - Stèle de Arès, Athas et Tikonnas","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/16"},{"num":"048","title":" Doc 7 - Stèle d'Asklas","inv":"21061"},{"num":"049","title":" Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè","inv":"21180"},{"num":"050","title":" Doc 8 - Stèle de Thaèsis","inv":"21125"},{"num":"051","title":" Doc 9 - Stèle d'Athénarion","inv":"21141"},{"num":"052","title":"Doc 10 - Stèle d'Aphrôditè","inv":"N° d'inventaire : 21067"},{"num":"053","title":" Doc 10.1 - Stèle d'Hêrak(l)eia","inv":"21071"},{"num":"055","title":"Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..]","inv":"N° d'inventaire : Inconnu – N° TS : 24"},{"num":"056","title":"Doc 10.4 - Stèle de Petearempis","inv":"1481"},{"num":"057","title":" Doc 10.5 - Stèle d'Apynchis","inv":"Inconnu – N° TS : 2149"},{"num":"058","title":" Doc 10.6 - Stèle de Thermoutis et d'A(s)klas","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/8"},{"num":"059","title":" Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn","inv":"21182"},{"num":"060","title":" Doc 10.8 - Stèle de Kronou et Hèrmionè","inv":"Inconnu – N° M : 149"},{"num":"061","title":" Doc 11 - Stèle de Koprès","inv":"21047"},{"num":"062","title":" Doc 11.1 - Stèle d'Helenè","inv":"Inconnu – N° TS : 1655"},{"num":"063","title":" Doc 11.2 - Stèle de [- - -] et Isarous","inv":"39.2007"},{"num":"064","title":" Doc 12 - Stèle d'Apathès","inv":"Inconnu – N° TS : 35"},{"num":"065","title":" Doc 13 - Stèle d'Hérakleides","inv":"21050"},{"num":"066","title":" Doc 13.1 - Stèle d'Athénarous","inv":"21074"},{"num":"067","title":" Doc 14 - Stèle de Sarapous","inv":"21069"},{"num":"068","title":"Doc 15 - Stèle de Lukariôn","inv":"21053"},{"num":"069","title":" Doc 15.1 - Stèle de Peebôs","inv":"Inconnu – N° TS : 1124"},{"num":"070","title":" Doc 15.2 - Stèle d'Harpocratiôn","inv":"N° d'inventaire : Inconnu – N° TS : 1441"},{"num":"071","title":" Doc 16 - Stèle d'Isidôra","inv":"21068"},{"num":"072","title":"Doc 17 - Stèle de Marcella","inv":"Inconnu – N° TS : 1930"},{"num":"073","title":"Doc 18 - Stèle d’Isa[...]","inv":"21160"},{"num":"074","title":"Doc 19 - Stèle de Démariôn","inv":"N° d'inventaire : Inconnu – N° TS : 177"},{"num":"075","title":" Doc 20 - Stèle d'Isarou(s)","inv":"Inconnu – N° TN : 18"},{"num":"076","title":" Doc 21 - Stèle d'Héras","inv":"Inconnu – N° TS : 64"},{"num":"077","title":" Doc 21.1 - Stèle d'Hôros","inv":"Inconnu – N° TS : 1327"},{"num":"078","title":" Doc 21.2 - Stèle d'Apollôs","inv":"Inconnu – N° TS : 1315"},{"num":"079","title":" Doc 21.3 - Stèle de Phathermout[i]s","inv":"Inconnu – N° TS : 838"},{"num":"080","title":" Doc 21.4 - Stèle d'Héraclas et Thaïsa","inv":"Inconnu – N° TS : 1259"},{"num":"081","title":" Doc 21.5 - Stèle de Thaneutis","inv":"Inconnu – N° TS : 30"},{"num":"082","title":"Doc 21.6 - Stèle de Megôr, Artemis, Thaneus et [. . .]bois","inv":"N° d'inventaire : Inconnu – N° JE : 65489"},{"num":"083","title":" Doc 21.7 - Stèle d'Isarous","inv":"Inconnu – N° TS : 1480"},{"num":"084","title":" Doc 21.8 - Stèle de (Ti?)psoôs et de Taèsis","inv":"Inconnu – N° TS : 1915"},{"num":"085","title":" Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis","inv":"Inconnu – N° F : 1955/11.2"},{"num":"086","title":" Doc 22 - Stèle de Sakas","inv":"Inconnu – N° TS : 39"},{"num":"087","title":"Doc 22.1 - Stèle d'Apollôs","inv":"Inconnu – N° TS : 1158"},{"num":"088","title":" Doc 22.2 - Stèle de Didymé","inv":"1048"},{"num":"089","title":" Doc 22.3 - Stèle d'Epiktètos et Héliodôra","inv":"Inconnu – N° TS : 1173"},{"num":"090","title":" Doc 22.4 - Stèle de Ischyriaena","inv":"Inconnu – N° JE : 87536"},{"num":"091","title":" Doc 23 - Stèle de Nemesas, Horiôn et Didymè","inv":"Inconnu – N° JE : 65490"},{"num":"092","title":" Doc 23.1 - Stèle de Sarapión","inv":"1044"},{"num":"093","title":" Doc 23.2 - Stèle de Sarapiôn et Betiri","inv":"1302"},{"num":"094","title":" Doc 23.3 - Stèle de Chairous, de Nilos et de Tâsis","inv":"Inconnu – N° TS : 1578"},{"num":"095","title":" Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas","inv":"545"},{"num":"096","title":" Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin","inv":"1925-225"},{"num":"097","title":" Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi","inv":"Inconnu – N° TS :"},{"num":"098","title":"Doc 24 - Stèle d'Héraklès","inv":"Inconnu – N° JE : 66198"},{"num":"099","title":" Doc 25 - Stèle de Sôkratès","inv":"Inconnu – N° TB : 57"},{"num":"100","title":" Doc 26 – Stèle de Tasons et Eirène","inv":"Inconnu – N° JE : 65498"},{"num":"101","title":" Doc 27 - Stèle de Didymos","inv":"Inconnu – N° TS : 1340"},{"num":"102","title":" Doc 27.1 - Stèle d'Harpokrammôn","inv":"Inconnu – N° TS : 1150"},{"num":"103","title":" Doc 27.2 - Stèle d'Apollôn","inv":"Inconnu – N° TS : 1431"},{"num":"104","title":" Doc 27.3 - Stèle de Zôilos","inv":"Inconnu – N° TS : 1183"},{"num":"105","title":" Doc 27.4 - Stèle de [---]mpsois","inv":"Inconnu – N° TS : 1389"},{"num":"106","title":" Doc 27.5 - Stèle de Senpsois","inv":"Inconnu – N° TS : 1913"},{"num":"107","title":" Doc 27.6 - Stèle d'Athénodôros","inv":"Inconnu – N° TS : 1633"},{"num":"108","title":" Doc 27.7 - Stèle d'Heraklammôn","inv":"Inconnu – N° TS : 1608"},{"num":"109","title":" Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités","inv":"Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**"},{"num":"110","title":" Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn","inv":"Inconnu – N° E : 11763"},{"num":"111","title":"Doc 28 - Stèle de Didymè","inv":"Inconnu – N° TS : 1254"},{"num":"112","title":"Doc 29 - Stèle de Ch[. .]ouous","inv":"1058"},{"num":"113","title":"  Doc 30 - Stèle de Dionysarin","inv":"Inconnu – N° TS : 2032"},{"num":"114","title":"Doc 31 - Stèle de [..]ôn ou [..]ônos","inv":"Inconnu – N° TS : 1630"},{"num":"115","title":" Doc 32 - Stèle d'Hierakammôn et Nemaisous","inv":"1051"},{"num":"116","title":"Doc 33 - Stèle d'Achillas et de Thaneus","inv":"Inconnu – N° TS : 1122"},{"num":"117","title":"Doc 34 - Stèle de Nemesiôn","inv":"N° d'inventaire : Inconnu – N° TS : 1718"},{"num":"118","title":"Doc 35 - Stèle d'Aplônarin","inv":"Inconnu – N° TS : 1717"},{"num":"120","title":" Doc 36.1 - Stèle de Dioskoros et Héraklea","inv":"Inconnu"},{"num":"121","title":"Doc 37 - Stèle de Thaèsis et d’Asklas","inv":"21242"},{"num":"122","title":" Doc 38 - Stèle d'Eudaimôn","inv":"Inconnu – N° JE : 87534"},{"num":"123","title":" Doc 39 - Stèle d'Agathâs et Apollôn","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/2"},{"num":"124","title":" Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin","inv":"26.3"},{"num":"125","title":" Doc 39.2 - Stèle de [- - -], Trugè et [- - -]","inv":"N° d'inventaire : Inconnu – N° E : 21125 (MG 3626)"},{"num":"126","title":" Doc 40 - Stèle d'Harchibioapis","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/6"},{"num":"144","title":" Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis","inv":"Inconnu – N° JE : 87535"},{"num":"145","title":" Annexe 3 – Stèle de ?","inv":"Inconnu – N° TS : 256"},{"num":"146","title":" Annexe 4 – Stèle de Tapsoïs","inv":"Inconnu – N° TS : 1174"}],"date":[{"num":"001","title":" Doc 1 - Stèle d'Arès","inv":"21057"},{"num":"002","title":" Doc 1.1 - Stèle de Thaneutin et Bysarès","inv":"Inconnu – N° TS : 1691"},{"num":"014","title":" Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous","inv":"Inconnu – N° TS : 1167"},{"num":"016","title":" Doc 2.13 - Stèle de Nemesas","inv":"Inconnu – N° JE : 65496"},{"num":"017","title":" Doc 2.14 - Stèle de Thaneutin","inv":"Inconnu – N° TS : 2006"},{"num":"019","title":" Doc 2.16 - Stèle d'Hérôdès, Zôilas, Eudaimonis et Hérakleia","inv":"Inconnu – N° TS : 1618"},{"num":"031","title":" Doc 4 - Stèle d'Hérakl(lea)","inv":"21065"},{"num":"032","title":" Doc 4.1 - Stèle d'Achillis","inv":"Inconnu – N° TS : 1111"},{"num":"034","title":" Doc 4.3 - Stèle d'Hartoisis","inv":"Inconnu – N° TS : 1658"},{"num":"036","title":" Doc 5.1 - Stèle de Ptolariôn","inv":"N° d'inventaire : Inconnu – N° TS : 1550"},{"num":"037","title":" Doc 5.2 - Stèle d'Hôrôs","inv":"Inconnu – N° TS : 1656"},{"num":"039","title":" Doc 5.4 - Stèle de Sornious","inv":"Inconnu – N° TS : 2130"},{"num":"040","title":" Doc 5.5 - Stèle de Thieteatôs","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/9"},{"num":"041","title":" Doc 5.6 - Stèle d'Isarous","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/3"},{"num":"042","title":" Doc 5.7 - Stèle d'Héraclé(i)dés","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/7"},{"num":"048","title":" Doc 7 - Stèle d'Asklas","inv":"21061"},{"num":"049","title":" Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè","inv":"21180"},{"num":"052","title":"Doc 10 - Stèle d'Aphrôditè","inv":"N° d'inventaire : 21067"},{"num":"053","title":" Doc 10.1 - Stèle d'Hêrak(l)eia","inv":"21071"},{"num":"055","title":"Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..]","inv":"N° d'inventaire : Inconnu – N° TS : 24"},{"num":"056","title":"Doc 10.4 - Stèle de Petearempis","inv":"1481"},{"num":"057","title":" Doc 10.5 - Stèle d'Apynchis","inv":"Inconnu – N° TS : 2149"},{"num":"058","title":" Doc 10.6 - Stèle de Thermoutis et d'A(s)klas","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/8"},{"num":"059","title":" Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn","inv":"21182"},{"num":"060","title":" Doc 10.8 - Stèle de Kronou et Hèrmionè","inv":"Inconnu – N° M : 149"},{"num":"061","title":" Doc 11 - Stèle de Koprès","inv":"21047"},{"num":"062","title":" Doc 11.1 - Stèle d'Helenè","inv":"Inconnu – N° TS : 1655"},{"num":"067","title":" Doc 14 - Stèle de Sarapous","inv":"21069"},{"num":"068","title":"Doc 15 - Stèle de Lukariôn","inv":"21053"},{"num":"070","title":" Doc 15.2 - Stèle d'Harpocratiôn","inv":"N° d'inventaire : Inconnu – N° TS : 1441"},{"num":"071","title":" Doc 16 - Stèle d'Isidôra","inv":"21068"},{"num":"073","title":"Doc 18 - Stèle d’Isa[...]","inv":"21160"},{"num":"086","title":" Doc 22 - Stèle de Sakas","inv":"Inconnu – N° TS : 39"},{"num":"087","title":"Doc 22.1 - Stèle d'Apollôs","inv":"Inconnu – N° TS : 1158"},{"num":"088","title":" Doc 22.2 - Stèle de Didymé","inv":"1048"},{"num":"089","title":" Doc 22.3 - Stèle d'Epiktètos et Héliodôra","inv":"Inconnu – N° TS : 1173"},{"num":"090","title":" Doc 22.4 - Stèle de Ischyriaena","inv":"Inconnu – N° JE : 87536"},{"num":"091","title":" Doc 23 - Stèle de Nemesas, Horiôn et Didymè","inv":"Inconnu – N° JE : 65490"},{"num":"092","title":" Doc 23.1 - Stèle de Sarapión","inv":"1044"},{"num":"093","title":" Doc 23.2 - Stèle de Sarapiôn et Betiri","inv":"1302"},{"num":"094","title":" Doc 23.3 - Stèle de Chairous, de Nilos et de Tâsis","inv":"Inconnu – N° TS : 1578"},{"num":"095","title":" Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas","inv":"545"},{"num":"096","title":" Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin","inv":"1925-225"},{"num":"097","title":" Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi","inv":"Inconnu – N° TS :"},{"num":"114","title":"Doc 31 - Stèle de [..]ôn ou [..]ônos","inv":"Inconnu – N° TS : 1630"},{"num":"115","title":" Doc 32 - Stèle d'Hierakammôn et Nemaisous","inv":"1051"},{"num":"116","title":"Doc 33 - Stèle d'Achillas et de Thaneus","inv":"Inconnu – N° TS : 1122"},{"num":"117","title":"Doc 34 - Stèle de Nemesiôn","inv":"N° d'inventaire : Inconnu – N° TS : 1718"},{"num":"119","title":" Doc 36 - Stèle d'Aristión","inv":"Inconnu – N° TS : 1667"},{"num":"120","title":" Doc 36.1 - Stèle de Dioskoros et Héraklea","inv":"Inconnu"},{"num":"121","title":"Doc 37 - Stèle de Thaèsis et d’Asklas","inv":"21242"},{"num":"122","title":" Doc 38 - Stèle d'Eudaimôn","inv":"Inconnu – N° JE : 87534"},{"num":"123","title":" Doc 39 - Stèle d'Agathâs et Apollôn","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/2"},{"num":"124","title":" Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin","inv":"26.3"},{"num":"125","title":" Doc 39.2 - Stèle de [- - -], Trugè et [- - -]","inv":"N° d'inventaire : Inconnu – N° E : 21125 (MG 3626)"},{"num":"126","title":" Doc 40 - Stèle d'Harchibioapis","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/6"},{"num":"144","title":" Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis","inv":"Inconnu – N° JE : 87535"},{"num":"145","title":" Annexe 3 – Stèle de ?","inv":"Inconnu – N° TS : 256"},{"num":"146","title":" Annexe 4 – Stèle de Tapsoïs","inv":"Inconnu – N° TS : 1174"}],"filiation":[{"num":"001","title":" Doc 1 - Stèle d'Arès","inv":"21057"},{"num":"002","title":" Doc 1.1 - Stèle de Thaneutin et Bysarès","inv":"Inconnu – N° TS : 1691"},{"num":"004","title":" Doc 2.1 - Stèle d'Hérous","inv":"21058"},{"num":"012","title":" Doc 2.9 - Stèle de Didymè","inv":"Inconnu – N° TS : 145"},{"num":"014","title":" Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous","inv":"Inconnu – N° TS : 1167"},{"num":"021","title":" Doc 2.18 - Stèle de Thenpeteamou","inv":"Inconnu – N° TS : 1789"},{"num":"043","title":"Doc 6 - Stèle d'Agathos Daimôn","inv":"21044"},{"num":"044","title":" Doc 6.1 - Stèle de Ser[a]illis","inv":"Inconnu – N° TS : 1076"},{"num":"045","title":" Doc 6.2 - Stèle d'Agathos Daimôn","inv":"Inconnu – N° TS : 1535"},{"num":"046","title":" Doc 6.3 - Stèle de Petechôn","inv":"Inconnu – N° TS : 1563"},{"num":"047","title":" Doc 6.4 - Stèle de Arès, Athas et Tikonnas","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/16"},{"num":"048","title":" Doc 7 - Stèle d'Asklas","inv":"21061"},{"num":"051","title":" Doc 9 - Stèle d'Athénarion","inv":"21141"},{"num":"067","title":" Doc 14 - Stèle de Sarapous","inv":"21069"},{"num":"071","title":" Doc 16 - Stèle d'Isidôra","inv":"21068"},{"num":"074","title":"Doc 19 - Stèle de Démariôn","inv":"N° d'inventaire : Inconnu – N° TS : 177"},{"num":"091","title":" Doc 23 - Stèle de Nemesas, Horiôn et Didymè","inv":"Inconnu – N° JE : 65490"},{"num":"093","title":" Doc 23.2 - Stèle de Sarapiôn et Betiri","inv":"1302"},{"num":"100","title":" Doc 26 – Stèle de Tasons et Eirène","inv":"Inconnu – N° JE : 65498"},{"num":"109","title":" Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités","inv":"Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**"},{"num":"114","title":"Doc 31 - Stèle de [..]ôn ou [..]ônos","inv":"Inconnu – N° TS : 1630"},{"num":"115","title":" Doc 32 - Stèle d'Hierakammôn et Nemaisous","inv":"1051"},{"num":"116","title":"Doc 33 - Stèle d'Achillas et de Thaneus","inv":"Inconnu – N° TS : 1122"},{"num":"118","title":"Doc 35 - Stèle d'Aplônarin","inv":"Inconnu – N° TS : 1717"},{"num":"119","title":" Doc 36 - Stèle d'Aristión","inv":"Inconnu – N° TS : 1667"},{"num":"120","title":" Doc 36.1 - Stèle de Dioskoros et Héraklea","inv":"Inconnu"},{"num":"121","title":"Doc 37 - Stèle de Thaèsis et d’Asklas","inv":"21242"},{"num":"123","title":" Doc 39 - Stèle d'Agathâs et Apollôn","inv":"Inconnu – N° JE : (registre temporaire) 18/4/46/2"},{"num":"124","title":" Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin","inv":"26.3"},{"num":"126","title":" Doc 40 - Stèle d'Harchibioapis","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/6"},{"num":"128","title":" Stèle anépigraphe 2","inv":"Inconnu – N° TS : 1491"},{"num":"141","title":" Stèle anépigraphe 15","inv":"Inconnu"},{"num":"144","title":" Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis","inv":"Inconnu – N° JE : 87535"},{"num":"146","title":" Annexe 4 – Stèle de Tapsoïs","inv":"Inconnu – N° TS : 1174"}],"formula":[{"num":"025","title":" Doc 3 - Stèle d'Harbaitès","inv":"21008"},{"num":"026","title":" Doc 3.1 - Stèle de Thermoutharin","inv":"21060"},{"num":"027","title":" Doc 3.2 - Stèle d'Achillis","inv":"21064"},{"num":"028","title":" Doc 3.3 - Stèle d'Onnôphris","inv":"Inconnu – N° TS : 2154"},{"num":"029","title":" Doc 3.4 - Stèle d'Apollôs","inv":"Inconnu – N° TS : 1562"},{"num":"032","title":" Doc 4.1 - Stèle d'Achillis","inv":"Inconnu – N° TS : 1111"},{"num":"034","title":" Doc 4.3 - Stèle d'Hartoisis","inv":"Inconnu – N° TS : 1658"},{"num":"044","title":" Doc 6.1 - Stèle de Ser[a]illis","inv":"Inconnu – N° TS : 1076"},{"num":"048","title":" Doc 7 - Stèle d'Asklas","inv":"21061"},{"num":"049","title":" Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè","inv":"21180"},{"num":"051","title":" Doc 9 - Stèle d'Athénarion","inv":"21141"},{"num":"061","title":" Doc 11 - Stèle de Koprès","inv":"21047"},{"num":"063","title":" Doc 11.2 - Stèle de [- - -] et Isarous","inv":"39.2007"},{"num":"065","title":" Doc 13 - Stèle d'Hérakleides","inv":"21050"},{"num":"066","title":" Doc 13.1 - Stèle d'Athénarous","inv":"21074"},{"num":"067","title":" Doc 14 - Stèle de Sarapous","inv":"21069"},{"num":"071","title":" Doc 16 - Stèle d'Isidôra","inv":"21068"},{"num":"073","title":"Doc 18 - Stèle d’Isa[...]","inv":"21160"},{"num":"074","title":"Doc 19 - Stèle de Démariôn","inv":"N° d'inventaire : Inconnu – N° TS : 177"},{"num":"075","title":" Doc 20 - Stèle d'Isarou(s)","inv":"Inconnu – N° TN : 18"},{"num":"085","title":" Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis","inv":"Inconnu – N° F : 1955/11.2"},{"num":"086","title":" Doc 22 - Stèle de Sakas","inv":"Inconnu – N° TS : 39"},{"num":"087","title":"Doc 22.1 - Stèle d'Apollôs","inv":"Inconnu – N° TS : 1158"},{"num":"088","title":" Doc 22.2 - Stèle de Didymé","inv":"1048"},{"num":"089","title":" Doc 22.3 - Stèle d'Epiktètos et Héliodôra","inv":"Inconnu – N° TS : 1173"},{"num":"090","title":" Doc 22.4 - Stèle de Ischyriaena","inv":"Inconnu – N° JE : 87536"},{"num":"091","title":" Doc 23 - Stèle de Nemesas, Horiôn et Didymè","inv":"Inconnu – N° JE : 65490"},{"num":"095","title":" Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas","inv":"545"},{"num":"096","title":" Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin","inv":"1925-225"},{"num":"097","title":" Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi","inv":"Inconnu – N° TS :"},{"num":"110","title":" Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn","inv":"Inconnu – N° E : 11763"},{"num":"113","title":"  Doc 30 - Stèle de Dionysarin","inv":"Inconnu – N° TS : 2032"},{"num":"114","title":"Doc 31 - Stèle de [..]ôn ou [..]ônos","inv":"Inconnu – N° TS : 1630"},{"num":"115","title":" Doc 32 - Stèle d'Hierakammôn et Nemaisous","inv":"1051"},{"num":"116","title":"Doc 33 - Stèle d'Achillas et de Thaneus","inv":"Inconnu – N° TS : 1122"},{"num":"117","title":"Doc 34 - Stèle de Nemesiôn","inv":"N° d'inventaire : Inconnu – N° TS : 1718"},{"num":"121","title":"Doc 37 - Stèle de Thaèsis et d’Asklas","inv":"21242"},{"num":"122","title":" Doc 38 - Stèle d'Eudaimôn","inv":"Inconnu – N° JE : 87534"},{"num":"125","title":" Doc 39.2 - Stèle de [- - -], Trugè et [- - -]","inv":"N° d'inventaire : Inconnu – N° E : 21125 (MG 3626)"},{"num":"126","title":" Doc 40 - Stèle d'Harchibioapis","inv":"Inconnu – N° JE : (registre temporaire) 22/2/48/6"}]}
+</script>
 
-### Anépigraphe (17)
+<script>
+  const categoriesData = JSON.parse(document.getElementById('categories-data').textContent);
 
--  Stèle anépigraphe 1 (Inconnu – N° TB : 1137)
--  Stèle anépigraphe 2 (Inconnu – N° TS : 1491)
--  Stèle anépigraphe 3 (1079)
--  Stèle anépigraphe 4 (Inconnu – N° TS : 1342)
--  Stèle anépigraphe 5 (Inconnu – N° TS : 1065)
--  Stèle anépigraphe 6 (21165)
--  Stèle anépigraphe 7 (17502)
--  Stèle anépigraphe 8 (Inconnu – N° JE : (registre temporaire) 18/4/46/1)
--  Stèle anépigraphe 9 (Inconnu – N° TS : 196)
--  Stèle anépigraphe 10 (Inconnu – N° TS : 1171)
--  Stèle anépigraphe 11 (Inconnu – N° TS : 1233)
--  Stèle anépigraphe 12 (Inconnu – N° TS : 1488)
--  Stèle anépigraphe 13 (Inconnu – N° TS : 1062)
--  Stèle anépigraphe 14 (Inconnu – N° TS : 1080)
--  Stèle anépigraphe 15 (Inconnu)
--  Stèle anépigraphe 16 (21086)
--  Annexe 1 – anépigraphe (326 (transféré par l'Administration des antiquités))
+  const categories = [
+    { key: 'orant', label: 'Orant', group: 'representations', color: 'var(--pastel-1)' },
+    { key: 'banquet', label: 'Banquet-couché', group: 'representations', color: 'var(--pastel-2)' },
+    { key: 'scene', label: 'Scène collective', group: 'representations', color: 'var(--pastel-3)' },
+    { key: 'assis', label: 'Assis / accroupi', group: 'representations', color: 'var(--pastel-4)' },
+    { key: 'anepigraphe', label: 'Anépigraphe', group: 'representations', color: 'var(--pastel-5)' },
+    { key: 'age', label: 'Âge mentionné', group: 'inscriptions', color: 'var(--pastel-2)' },
+    { key: 'date', label: 'Date mentionnée', group: 'inscriptions', color: 'var(--pastel-3)' },
+    { key: 'filiation', label: 'Filiation', group: 'inscriptions', color: 'var(--pastel-4)' },
+    { key: 'formula', label: 'Formules qualificatives', group: 'inscriptions', color: 'var(--pastel-6)' }
+  ];
 
-## Inscriptions
+  const cardsEl = document.getElementById('cards');
+  const pageEl = document.getElementById('page');
 
-### Âge mentionné (126)
+  function renderCards(group) {
+    cardsEl.innerHTML = '';
+    categories.filter(c => c.group === group).forEach(cat => {
+      const docs = categoriesData[cat.key] || [];
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.background = cat.color;
+      card.innerHTML = `
+        <h3>${cat.label}</h3>
+        <div class="count">${docs.length} doc(s)</div>
+        <p>Cliquez pour garder la liste ouverte.</p>
+        <div class="tooltip">
+          <ul>${docs.map(d => `<li>${d.title} <small>(${d.inv})</small></li>`).join('')}</ul>
+        </div>
+      `;
+      card.addEventListener('click', () => card.classList.toggle('open'));
+      // un clic dans la liste ne ferme pas la fiche
+      card.querySelector('.tooltip').addEventListener('click', e => e.stopPropagation());
+      cardsEl.appendChild(card);
+    });
+  }
 
--  Doc 1 - Stèle d'Arès (21057)
--  Doc 1.1 - Stèle de Thaneutin et Bysarès (Inconnu – N° TS : 1691)
--  Doc 2 - Stèle d'Hôriôn (21007)
--  Doc 2.1 - Stèle d'Hérous (21058)
--  Doc 2.2 - Stèle d'Hérakléa (21024)
--  Doc 2.3 - Stèle d'Eischireni (21072)
--  Doc 2.4 - Stèle de Thaathrès (21026)
--  Doc 2.5 - Stèle de Thamounis (21037)
--  Doc 2.6 - Stèle d'Hèraklea, Thauris, [- - -] et [- - -]ès (N° d'inventaire : 21181)
--  Doc 2.7 - Stèle d'Hôriôn (Inconnu – N° TS : 1199)
--  Doc 2.8 - Stèle de Taoubastet (Inconnu – N° TS : 1110)
--  Doc 2.9 - Stèle de Didymè (Inconnu – N° TS : 145)
--  Doc 2.10 - Stèle de Dionysarin (Inconnu – N° TS : 1204)
--  Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous (Inconnu – N° TS : 1167)
--  Doc 2.12 - Stèle de Thermouti(s), Chirapis, Perzétous et Nemanous (Inconnu – N° TS : 25)
--  Doc 2.13 - Stèle de Nemesas (Inconnu – N° JE : 65496)
--  Doc 2.14 - Stèle de Thaneutin (Inconnu – N° TS : 2006)
--  Doc 2.15 - Stèle d'Hérakléia, d'Isarous et d'Héraklammôn (Inconnu – N° TS : 1919)
--  Doc 2.16 - Stèle d'Hérôdès, Zôilas, Eudaimonis et Hérakleia (Inconnu – N° TS : 1618)
--  Doc 2.17 - Stèle de Thermous et d'Artemis (Inconnu – N° TS : 1909)
--  Doc 2.18 - Stèle de Thenpeteamou (Inconnu – N° TS : 1789)
--  Doc 2.19 - Stèle de The(r)mouthis (Inconnu – N° TS : 1641)
--  Doc 2.20 - Stèle de Thaubarous (Inconnu – N° TS : 2073)
--  Doc 2.22 - Stèle de Stoëtis (Inconnu – N° TS : 1709)
--  Doc 3 - Stèle d'Harbaitès (21008)
--  Doc 3.1 - Stèle de Thermoutharin (21060)
--  Doc 3.2 - Stèle d'Achillis (21064)
--  Doc 3.3 - Stèle d'Onnôphris (Inconnu – N° TS : 2154)
--  Doc 3.4 - Stèle d'Apollôs (Inconnu – N° TS : 1562)
--  Doc 3.5 - Stèle d'Isidôra (Inconnu – N° TS : 2128)
--  Doc 4.1 - Stèle d'Achillis (Inconnu – N° TS : 1111)
--  Doc 4.2 - Stèle de Taaraus (Inconnu – N° TS : 1963)
--  Doc 4.3 - Stèle d'Hartoisis (Inconnu – N° TS : 1658)
--  Doc 5 - Stèle d'Hérakleidès (21046)
--  Doc 5.1 - Stèle de Ptolariôn (N° d'inventaire : Inconnu – N° TS : 1550)
--  Doc 5.2 - Stèle d'Hôrôs (Inconnu – N° TS : 1656)
--  Doc 5.3 - Stèle de Thyne (Inconnu – N° TS : 1685)
--  Doc 5.4 - Stèle de Sornious (Inconnu – N° TS : 2130)
--  Doc 5.5 - Stèle de Thieteatôs (Inconnu – N° JE : (registre temporaire) 18/4/46/9)
--  Doc 5.6 - Stèle d'Isarous (Inconnu – N° JE : (registre temporaire) 22/2/48/3)
--  Doc 5.7 - Stèle d'Héraclé(i)dés (Inconnu – N° JE : (registre temporaire) 22/2/48/7)
-- Doc 6 - Stèle d'Agathos Daimôn (21044)
--  Doc 6.1 - Stèle de Ser[a]illis (Inconnu – N° TS : 1076)
--  Doc 6.2 - Stèle d'Agathos Daimôn (Inconnu – N° TS : 1535)
--  Doc 6.3 - Stèle de Petechôn (Inconnu – N° TS : 1563)
--  Doc 6.4 - Stèle de Arès, Athas et Tikonnas (Inconnu – N° JE : (registre temporaire) 22/2/48/16)
--  Doc 7 - Stèle d'Asklas (21061)
--  Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè (21180)
--  Doc 8 - Stèle de Thaèsis (21125)
--  Doc 9 - Stèle d'Athénarion (21141)
-- Doc 10 - Stèle d'Aphrôditè (N° d'inventaire : 21067)
--  Doc 10.1 - Stèle d'Hêrak(l)eia (21071)
-- Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..] (N° d'inventaire : Inconnu – N° TS : 24)
-- Doc 10.4 - Stèle de Petearempis (1481)
--  Doc 10.5 - Stèle d'Apynchis (Inconnu – N° TS : 2149)
--  Doc 10.6 - Stèle de Thermoutis et d'A(s)klas (Inconnu – N° JE : (registre temporaire) 18/4/46/8)
--  Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn (21182)
--  Doc 10.8 - Stèle de Kronou et Hèrmionè (Inconnu – N° M : 149)
--  Doc 11 - Stèle de Koprès (21047)
--  Doc 11.1 - Stèle d'Helenè (Inconnu – N° TS : 1655)
--  Doc 11.2 - Stèle de [- - -] et Isarous (39.2007)
--  Doc 12 - Stèle d'Apathès (Inconnu – N° TS : 35)
--  Doc 13 - Stèle d'Hérakleides (21050)
--  Doc 13.1 - Stèle d'Athénarous (21074)
--  Doc 14 - Stèle de Sarapous (21069)
-- Doc 15 - Stèle de Lukariôn (21053)
--  Doc 15.1 - Stèle de Peebôs (Inconnu – N° TS : 1124)
--  Doc 15.2 - Stèle d'Harpocratiôn (N° d'inventaire : Inconnu – N° TS : 1441)
--  Doc 16 - Stèle d'Isidôra (21068)
-- Doc 17 - Stèle de Marcella (Inconnu – N° TS : 1930)
-- Doc 18 - Stèle d’Isa[...] (21160)
-- Doc 19 - Stèle de Démariôn (N° d'inventaire : Inconnu – N° TS : 177)
--  Doc 20 - Stèle d'Isarou(s) (Inconnu – N° TN : 18)
--  Doc 21 - Stèle d'Héras (Inconnu – N° TS : 64)
--  Doc 21.1 - Stèle d'Hôros (Inconnu – N° TS : 1327)
--  Doc 21.2 - Stèle d'Apollôs (Inconnu – N° TS : 1315)
--  Doc 21.3 - Stèle de Phathermout[i]s (Inconnu – N° TS : 838)
--  Doc 21.4 - Stèle d'Héraclas et Thaïsa (Inconnu – N° TS : 1259)
--  Doc 21.5 - Stèle de Thaneutis (Inconnu – N° TS : 30)
-- Doc 21.6 - Stèle de Megôr, Artemis, Thaneus et [. . .]bois (N° d'inventaire : Inconnu – N° JE : 65489)
--  Doc 21.7 - Stèle d'Isarous (Inconnu – N° TS : 1480)
--  Doc 21.8 - Stèle de (Ti?)psoôs et de Taèsis (Inconnu – N° TS : 1915)
--  Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis (Inconnu – N° F : 1955/11.2)
--  Doc 22 - Stèle de Sakas (Inconnu – N° TS : 39)
-- Doc 22.1 - Stèle d'Apollôs (Inconnu – N° TS : 1158)
--  Doc 22.2 - Stèle de Didymé (1048)
--  Doc 22.3 - Stèle d'Epiktètos et Héliodôra (Inconnu – N° TS : 1173)
--  Doc 22.4 - Stèle de Ischyriaena (Inconnu – N° JE : 87536)
--  Doc 23 - Stèle de Nemesas, Horiôn et Didymè (Inconnu – N° JE : 65490)
--  Doc 23.1 - Stèle de Sarapión (1044)
--  Doc 23.2 - Stèle de Sarapiôn et Betiri (1302)
--  Doc 23.3 - Stèle de Chairous, de Nilos et de Tâsis (Inconnu – N° TS : 1578)
--  Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas (545)
--  Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin (1925-225)
--  Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi (Inconnu – N° TS :)
-- Doc 24 - Stèle d'Héraklès (Inconnu – N° JE : 66198)
--  Doc 25 - Stèle de Sôkratès (Inconnu – N° TB : 57)
--  Doc 26 – Stèle de Tasons et Eirène (Inconnu – N° JE : 65498)
--  Doc 27 - Stèle de Didymos (Inconnu – N° TS : 1340)
--  Doc 27.1 - Stèle d'Harpokrammôn (Inconnu – N° TS : 1150)
--  Doc 27.2 - Stèle d'Apollôn (Inconnu – N° TS : 1431)
--  Doc 27.3 - Stèle de Zôilos (Inconnu – N° TS : 1183)
--  Doc 27.4 - Stèle de [---]mpsois (Inconnu – N° TS : 1389)
--  Doc 27.5 - Stèle de Senpsois (Inconnu – N° TS : 1913)
--  Doc 27.6 - Stèle d'Athénodôros (Inconnu – N° TS : 1633)
--  Doc 27.7 - Stèle d'Heraklammôn (Inconnu – N° TS : 1608)
--  Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités (Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**)
--  Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn (Inconnu – N° E : 11763)
-- Doc 28 - Stèle de Didymè (Inconnu – N° TS : 1254)
-- Doc 29 - Stèle de Ch[. .]ouous (1058)
--   Doc 30 - Stèle de Dionysarin (Inconnu – N° TS : 2032)
-- Doc 31 - Stèle de [..]ôn ou [..]ônos (Inconnu – N° TS : 1630)
--  Doc 32 - Stèle d'Hierakammôn et Nemaisous (1051)
-- Doc 33 - Stèle d'Achillas et de Thaneus (Inconnu – N° TS : 1122)
-- Doc 34 - Stèle de Nemesiôn (N° d'inventaire : Inconnu – N° TS : 1718)
-- Doc 35 - Stèle d'Aplônarin (Inconnu – N° TS : 1717)
--  Doc 36.1 - Stèle de Dioskoros et Héraklea (Inconnu)
-- Doc 37 - Stèle de Thaèsis et d’Asklas (21242)
--  Doc 38 - Stèle d'Eudaimôn (Inconnu – N° JE : 87534)
--  Doc 39 - Stèle d'Agathâs et Apollôn (Inconnu – N° JE : (registre temporaire) 18/4/46/2)
--  Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin (26.3)
--  Doc 39.2 - Stèle de [- - -], Trugè et [- - -] (N° d'inventaire : Inconnu – N° E : 21125 (MG 3626))
--  Doc 40 - Stèle d'Harchibioapis (Inconnu – N° JE : (registre temporaire) 22/2/48/6)
--  Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis (Inconnu – N° JE : 87535)
--  Annexe 3 – Stèle de ? (Inconnu – N° TS : 256)
--  Annexe 4 – Stèle de Tapsoïs (Inconnu – N° TS : 1174)
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      pageEl.classList.add('turning');
+      setTimeout(() => {
+        renderCards(tab.dataset.tab);
+        pageEl.classList.remove('turning');
+      }, 250);
+    });
+  });
 
-### Date mentionnée (59)
-
--  Doc 1 - Stèle d'Arès (21057)
--  Doc 1.1 - Stèle de Thaneutin et Bysarès (Inconnu – N° TS : 1691)
--  Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous (Inconnu – N° TS : 1167)
--  Doc 2.13 - Stèle de Nemesas (Inconnu – N° JE : 65496)
--  Doc 2.14 - Stèle de Thaneutin (Inconnu – N° TS : 2006)
--  Doc 2.16 - Stèle d'Hérôdès, Zôilas, Eudaimonis et Hérakleia (Inconnu – N° TS : 1618)
--  Doc 4 - Stèle d'Hérakl(lea) (21065)
--  Doc 4.1 - Stèle d'Achillis (Inconnu – N° TS : 1111)
--  Doc 4.3 - Stèle d'Hartoisis (Inconnu – N° TS : 1658)
--  Doc 5.1 - Stèle de Ptolariôn (N° d'inventaire : Inconnu – N° TS : 1550)
--  Doc 5.2 - Stèle d'Hôrôs (Inconnu – N° TS : 1656)
--  Doc 5.4 - Stèle de Sornious (Inconnu – N° TS : 2130)
--  Doc 5.5 - Stèle de Thieteatôs (Inconnu – N° JE : (registre temporaire) 18/4/46/9)
--  Doc 5.6 - Stèle d'Isarous (Inconnu – N° JE : (registre temporaire) 22/2/48/3)
--  Doc 5.7 - Stèle d'Héraclé(i)dés (Inconnu – N° JE : (registre temporaire) 22/2/48/7)
--  Doc 7 - Stèle d'Asklas (21061)
--  Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè (21180)
-- Doc 10 - Stèle d'Aphrôditè (N° d'inventaire : 21067)
--  Doc 10.1 - Stèle d'Hêrak(l)eia (21071)
-- Doc 10.3 - Stèle d'Alinè, Artemitari(on), [..]e[..] et Bè[..] (N° d'inventaire : Inconnu – N° TS : 24)
-- Doc 10.4 - Stèle de Petearempis (1481)
--  Doc 10.5 - Stèle d'Apynchis (Inconnu – N° TS : 2149)
--  Doc 10.6 - Stèle de Thermoutis et d'A(s)klas (Inconnu – N° JE : (registre temporaire) 18/4/46/8)
--  Doc 10.7 - Stèle de Nemaisas, Apollônarin, Hèphaïstas et Nemesammôn (21182)
--  Doc 10.8 - Stèle de Kronou et Hèrmionè (Inconnu – N° M : 149)
--  Doc 11 - Stèle de Koprès (21047)
--  Doc 11.1 - Stèle d'Helenè (Inconnu – N° TS : 1655)
--  Doc 14 - Stèle de Sarapous (21069)
-- Doc 15 - Stèle de Lukariôn (21053)
--  Doc 15.2 - Stèle d'Harpocratiôn (N° d'inventaire : Inconnu – N° TS : 1441)
--  Doc 16 - Stèle d'Isidôra (21068)
-- Doc 18 - Stèle d’Isa[...] (21160)
--  Doc 22 - Stèle de Sakas (Inconnu – N° TS : 39)
-- Doc 22.1 - Stèle d'Apollôs (Inconnu – N° TS : 1158)
--  Doc 22.2 - Stèle de Didymé (1048)
--  Doc 22.3 - Stèle d'Epiktètos et Héliodôra (Inconnu – N° TS : 1173)
--  Doc 22.4 - Stèle de Ischyriaena (Inconnu – N° JE : 87536)
--  Doc 23 - Stèle de Nemesas, Horiôn et Didymè (Inconnu – N° JE : 65490)
--  Doc 23.1 - Stèle de Sarapión (1044)
--  Doc 23.2 - Stèle de Sarapiôn et Betiri (1302)
--  Doc 23.3 - Stèle de Chairous, de Nilos et de Tâsis (Inconnu – N° TS : 1578)
--  Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas (545)
--  Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin (1925-225)
--  Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi (Inconnu – N° TS :)
-- Doc 31 - Stèle de [..]ôn ou [..]ônos (Inconnu – N° TS : 1630)
--  Doc 32 - Stèle d'Hierakammôn et Nemaisous (1051)
-- Doc 33 - Stèle d'Achillas et de Thaneus (Inconnu – N° TS : 1122)
-- Doc 34 - Stèle de Nemesiôn (N° d'inventaire : Inconnu – N° TS : 1718)
--  Doc 36 - Stèle d'Aristión (Inconnu – N° TS : 1667)
--  Doc 36.1 - Stèle de Dioskoros et Héraklea (Inconnu)
-- Doc 37 - Stèle de Thaèsis et d’Asklas (21242)
--  Doc 38 - Stèle d'Eudaimôn (Inconnu – N° JE : 87534)
--  Doc 39 - Stèle d'Agathâs et Apollôn (Inconnu – N° JE : (registre temporaire) 18/4/46/2)
--  Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin (26.3)
--  Doc 39.2 - Stèle de [- - -], Trugè et [- - -] (N° d'inventaire : Inconnu – N° E : 21125 (MG 3626))
--  Doc 40 - Stèle d'Harchibioapis (Inconnu – N° JE : (registre temporaire) 22/2/48/6)
--  Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis (Inconnu – N° JE : 87535)
--  Annexe 3 – Stèle de ? (Inconnu – N° TS : 256)
--  Annexe 4 – Stèle de Tapsoïs (Inconnu – N° TS : 1174)
-
-### Filiation (34)
-
--  Doc 1 - Stèle d'Arès (21057)
--  Doc 1.1 - Stèle de Thaneutin et Bysarès (Inconnu – N° TS : 1691)
--  Doc 2.1 - Stèle d'Hérous (21058)
--  Doc 2.9 - Stèle de Didymè (Inconnu – N° TS : 145)
--  Doc 2.11 - Stèle de Leontaros, Didymos et Leontarous (Inconnu – N° TS : 1167)
--  Doc 2.18 - Stèle de Thenpeteamou (Inconnu – N° TS : 1789)
-- Doc 6 - Stèle d'Agathos Daimôn (21044)
--  Doc 6.1 - Stèle de Ser[a]illis (Inconnu – N° TS : 1076)
--  Doc 6.2 - Stèle d'Agathos Daimôn (Inconnu – N° TS : 1535)
--  Doc 6.3 - Stèle de Petechôn (Inconnu – N° TS : 1563)
--  Doc 6.4 - Stèle de Arès, Athas et Tikonnas (Inconnu – N° JE : (registre temporaire) 22/2/48/16)
--  Doc 7 - Stèle d'Asklas (21061)
--  Doc 9 - Stèle d'Athénarion (21141)
--  Doc 14 - Stèle de Sarapous (21069)
--  Doc 16 - Stèle d'Isidôra (21068)
-- Doc 19 - Stèle de Démariôn (N° d'inventaire : Inconnu – N° TS : 177)
--  Doc 23 - Stèle de Nemesas, Horiôn et Didymè (Inconnu – N° JE : 65490)
--  Doc 23.2 - Stèle de Sarapiôn et Betiri (1302)
--  Doc 26 – Stèle de Tasons et Eirène (Inconnu – N° JE : 65498)
--  Doc 27.8 - Stèle d'Héraklès, Thaubastis, Hérôn et Potamités (Inconnu – N° **ÄS : 5987 (??? Bingen p. 11)**)
-- Doc 31 - Stèle de [..]ôn ou [..]ônos (Inconnu – N° TS : 1630)
--  Doc 32 - Stèle d'Hierakammôn et Nemaisous (1051)
-- Doc 33 - Stèle d'Achillas et de Thaneus (Inconnu – N° TS : 1122)
-- Doc 35 - Stèle d'Aplônarin (Inconnu – N° TS : 1717)
--  Doc 36 - Stèle d'Aristión (Inconnu – N° TS : 1667)
--  Doc 36.1 - Stèle de Dioskoros et Héraklea (Inconnu)
-- Doc 37 - Stèle de Thaèsis et d’Asklas (21242)
--  Doc 39 - Stèle d'Agathâs et Apollôn (Inconnu – N° JE : (registre temporaire) 18/4/46/2)
--  Doc 39.1 - Stèle de Didumè, Thedôra, Athas et Dionusarin (26.3)
--  Doc 40 - Stèle d'Harchibioapis (Inconnu – N° JE : (registre temporaire) 22/2/48/6)
--  Stèle anépigraphe 2 (Inconnu – N° TS : 1491)
--  Stèle anépigraphe 15 (Inconnu)
--  Annexe 2 – Stèle de Théônion (aussi appelée) Thermoutis (Inconnu – N° JE : 87535)
--  Annexe 4 – Stèle de Tapsoïs (Inconnu – N° TS : 1174)
-
-### Formules qualificatives (40)
-
--  Doc 3 - Stèle d'Harbaitès (21008)
--  Doc 3.1 - Stèle de Thermoutharin (21060)
--  Doc 3.2 - Stèle d'Achillis (21064)
--  Doc 3.3 - Stèle d'Onnôphris (Inconnu – N° TS : 2154)
--  Doc 3.4 - Stèle d'Apollôs (Inconnu – N° TS : 1562)
--  Doc 4.1 - Stèle d'Achillis (Inconnu – N° TS : 1111)
--  Doc 4.3 - Stèle d'Hartoisis (Inconnu – N° TS : 1658)
--  Doc 6.1 - Stèle de Ser[a]illis (Inconnu – N° TS : 1076)
--  Doc 7 - Stèle d'Asklas (21061)
--  Doc 7.1 - Stèle d'Artémis, Isidôra et Karpimè (21180)
--  Doc 9 - Stèle d'Athénarion (21141)
--  Doc 11 - Stèle de Koprès (21047)
--  Doc 11.2 - Stèle de [- - -] et Isarous (39.2007)
--  Doc 13 - Stèle d'Hérakleides (21050)
--  Doc 13.1 - Stèle d'Athénarous (21074)
--  Doc 14 - Stèle de Sarapous (21069)
--  Doc 16 - Stèle d'Isidôra (21068)
-- Doc 18 - Stèle d’Isa[...] (21160)
-- Doc 19 - Stèle de Démariôn (N° d'inventaire : Inconnu – N° TS : 177)
--  Doc 20 - Stèle d'Isarou(s) (Inconnu – N° TN : 18)
--  Doc 21.9 - Stèle de Dioskorous, Hérakleia, Eudaimonis, Théôna et Posis (Inconnu – N° F : 1955/11.2)
--  Doc 22 - Stèle de Sakas (Inconnu – N° TS : 39)
-- Doc 22.1 - Stèle d'Apollôs (Inconnu – N° TS : 1158)
--  Doc 22.2 - Stèle de Didymé (1048)
--  Doc 22.3 - Stèle d'Epiktètos et Héliodôra (Inconnu – N° TS : 1173)
--  Doc 22.4 - Stèle de Ischyriaena (Inconnu – N° JE : 87536)
--  Doc 23 - Stèle de Nemesas, Horiôn et Didymè (Inconnu – N° JE : 65490)
--  Doc 23.4 - Stèle d'Ammôn, Thermoutas, Hérakleidès et Thaïsas (545)
--  Doc 23.5 - Stèle d'Hérakléia, Hermias, Hérakloun et Apollônarin (1925-225)
--  Doc 23.6 - Stèle d’ Isarin, Kallinikos et Taoi (Inconnu – N° TS :)
--  Doc 27.9 - Stèle d'Atiliôn, Plousia et Chairèmôn (Inconnu – N° E : 11763)
--   Doc 30 - Stèle de Dionysarin (Inconnu – N° TS : 2032)
-- Doc 31 - Stèle de [..]ôn ou [..]ônos (Inconnu – N° TS : 1630)
--  Doc 32 - Stèle d'Hierakammôn et Nemaisous (1051)
-- Doc 33 - Stèle d'Achillas et de Thaneus (Inconnu – N° TS : 1122)
-- Doc 34 - Stèle de Nemesiôn (N° d'inventaire : Inconnu – N° TS : 1718)
-- Doc 37 - Stèle de Thaèsis et d’Asklas (21242)
--  Doc 38 - Stèle d'Eudaimôn (Inconnu – N° JE : 87534)
--  Doc 39.2 - Stèle de [- - -], Trugè et [- - -] (N° d'inventaire : Inconnu – N° E : 21125 (MG 3626))
--  Doc 40 - Stèle d'Harchibioapis (Inconnu – N° JE : (registre temporaire) 22/2/48/6)
-
-## Points de vigilance
-
-- 31 fiches ont une description explicitement « Inconnu ».
-- Les comptages sont un repérage textuel, pas encore une statistique définitive.
-- Le document interactif est fourni séparément.
-- Écart à vérifier : Doc 2.6 apparaît avec l’inventaire 21181 dans les fiches et 21192 dans le tableau du Volume II.
-
-## Sources
-
-- [Fiche - Corpus LIEN.pdf](doclib://01a2799e-adbd-7166-ae56-b0dbef760548/12397448-4300-4647-a295-b9eccd530e96)
-- [V2 - Volume I - Synthèse.pdf](doclib://01a2799e-adbd-7166-ae56-b0dbef760548/29ad8277-c91d-4c75-bd7c-6bbc3635aec7)
-- [Volume II - Corpus.pdf](doclib://01a2799e-adbd-7166-ae56-b0dbef760548/98567c0b-a7f0-4c70-86fc-ed81bc06550b)
+  renderCards('representations');
+</script>
+</body>
+</html>
