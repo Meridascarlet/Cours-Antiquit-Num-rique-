@@ -3,7 +3,7 @@
 <head> 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Térénouthis : carte interactive des catégories</title>
+<title>Cours d'Antiquité Numérique</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&display=swap">
 <style>
   :root {
@@ -14,7 +14,7 @@
     --serif: 'EB Garamond', Georgia, serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+  body { margin: 0; font-family: var(--serif); font-size: 18px; background: var(--bg); color: var(--ink); line-height: 1.65; }
   h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; }
   header { background: var(--nil); color: #fff; padding: 52px 20px 44px; border-bottom: 5px solid var(--ocre); }
   header div { max-width: 1060px; margin: 0 auto; }
@@ -35,7 +35,7 @@
   .schema { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 30px; overflow-x: auto; }
   .schema svg { display: block; width: 100%; min-width: 600px; height: auto; }
   .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 22px; flex-wrap: wrap; }
-  .tab { border: 1px solid var(--nil); background: transparent; color: var(--nil); padding: 9px 22px; border-radius: 6px; font: 600 16px 'Source Sans 3', system-ui, sans-serif; cursor: pointer; }
+  .tab { border: 1px solid var(--nil); background: transparent; color: var(--nil); padding: 9px 22px; border-radius: 6px; font: 600 18px var(--serif); cursor: pointer; }
   .tab.active { background: var(--nil); color: #fff; }
   .page-wrap { perspective: 1200px; }
   .page { transform-origin: left center; transition: transform .5s ease, opacity .5s ease; }
