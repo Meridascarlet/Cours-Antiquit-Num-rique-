@@ -1,5 +1,4 @@
-# Cours Antiquité Numérique
-[index.html](https://github.com/user-attachments/files/36923924/index.html)
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
