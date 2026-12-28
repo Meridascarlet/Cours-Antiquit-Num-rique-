@@ -1,7 +1,5 @@
-[térénouthis-carte-interactive-des-catégories.html](https://github.com/user-attachments/files/36921608/terenouthis-carte-interactive-des-categories.html)
 # Cours-Antiquit-Num-rique- 
 [index.html](https://github.com/user-attachments/files/36923924/index.html)
-<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
@@ -115,8 +113,7 @@
         <p>Les documents présentent une méthodologie détaillée pour l’étude des stèles funéraires de la nécropole de Kôm Abou Billou (Térénouthis) à l’époque impériale, principalement axée sur les défunts enfants ou adolescents (âge ≤ 18 ans). Ils recensent les sources principales (catalogues, articles, fouilles) et les critères de sélection du corpus, tout en soulignant les limites des données disponibles (contexte archéologique incomplet, qualité variable des publications). La méthode de transcription, de classification (par type iconographique et épigraphique) et d’analyse statistique des inscriptions est exposée, ainsi que les défis liés à l’épigraphie et à l’interprétation des termes grecs. Le corpus comprend 38 types d’inscriptions distincts, incluant des stèles anépigraphes, et vise à identifier des tendances spécifiques aux enfants, comparées aux adultes.</p>
       </div>
       <figure>
-       <img width="945" height="589" alt="image" src="https://github.com/user-attachments/assets/1549846a-cb63-4595-a71d-f2fcd8320630"/> alt="Stèle anépigraphe 4 (TS 1342)"
-        <figcaption>Stèle anep. 4 - (TS 1342) - El-Nassery et al. 1978, pl. LXXXV.</figcaption>
+       <img width="945" height="589" alt="image" src="https://github.com/user-attachments/assets/1549846a-cb63-4595-a71d-f2fcd8320630"/>        <figcaption>Stèle anep. 4 - (TS 1342) - El-Nassery et al. 1978, pl. LXXXV.</figcaption>
       </figure>
     </article>
   </section>
