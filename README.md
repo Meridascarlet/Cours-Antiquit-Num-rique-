@@ -95,7 +95,8 @@
 <body>
 <header>
   <div>
-    <h1>Térénouthis : les enfants dans la nécropole de Kôm Abou Billou</h1>
+    <h1>Cours d'Antiquité Numérique</h1>
+    <p style="font-size:24px; color:#fff;">Térénouthis : les enfants dans la nécropole de Kôm Abou Billou</p>
     <p>Mémoire de Marion Heyraud, Université Lumière Lyon 2, 2026</p>
   </div>
 </header>
